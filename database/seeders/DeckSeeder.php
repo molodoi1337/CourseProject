@@ -1,0 +1,60 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\Deck;
+use App\Models\Language;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+/**
+ * Демонстрационные наборы слов из файла data/decks.php.
+ */
+class DeckSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $decks = require __DIR__.'/data/decks.php';
+
+        foreach ($decks as $i => $data) {
+            $owner = User::where('email', $data['owner'])->firstOrFail();
+
+            $deck = $owner->decks()->updateOrCreate(['title' => $data['title']], [
+                'description' => $data['description'],
+                'language_id' => Language::where('code', $data['language'])->value('id'),
+                'category_id' => Category::where('name', $data['category'])->value('id'),
+                'level' => $data['level'],
+                'is_public' => $data['is_public'],
+                'published_at' => $data['is_public'] ? now()->subDays(60 - $i * 5) : null,
+            ]);
+
+            foreach ($data['words'] as [$word, $transcription, $translation, $pos, $example, $exampleTranslation]) {
+                $deck->cards()->updateOrCreate(['word' => $word], [
+                    'transcription' => $transcription,
+                    'translation' => $translation,
+                    'part_of_speech' => $pos,
+                    'example' => $example,
+                    'example_translation' => $exampleTranslation,
+                ]);
+            }
+
+            // Автор всегда изучает свой набор
+            $owner->studiedDecks()->syncWithoutDetaching([$deck->id]);
+        }
+
+        // Популярность публичных наборов: их добавили в изучаемые случайные пользователи
+        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))->get();
+        foreach (Deck::published()->get() as $deck) {
+            $deck->learners()->syncWithoutDetaching(
+                $learners->random(rand(1, min(8, $learners->count())))->pluck('id')->all()
+            );
+        }
+
+        // Демо-ученик изучает базовый набор и набор для путешествий
+        $student = User::where('email', 'student@lexicon.test')->first();
+        $student->studiedDecks()->syncWithoutDetaching(
+            Deck::whereIn('title', ['Английский: базовые слова', 'Английский для путешествий'])->pluck('id')->all()
+        );
+    }
+}
