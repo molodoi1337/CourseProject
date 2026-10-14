@@ -26,7 +26,7 @@ class UserFactory extends Factory
             'daily_new_limit' => 10,
             'last_active_at' => fake()->dateTimeBetween('-30 days'),
             'remember_token' => Str::random(10),
-            'created_at' => fake()->dateTimeBetween('-60 days', '-31 days'),
+            'created_at' => fake()->dateTimeBetween('-40 days', '-1 day'),
         ];
     }
 

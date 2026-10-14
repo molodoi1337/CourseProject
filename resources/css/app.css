@@ -1,9 +1,93 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Единый стиль приложения «Лексикон» — корпоративный (enterprise):
+ * нейтральная палитра, цвет только у действий, статусов и данных, сетка с шагом 8 px.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'IBM Plex Sans', system-ui, 'Segoe UI', Arial, sans-serif;
+
+    --color-page: #F5F7FA;          /* фон страницы */
+    --color-surface: #FFFFFF;       /* карточки, таблицы, формы */
+    --color-ink: #1F2A37;           /* основной текст, шапка */
+    --color-muted: #667085;         /* второстепенный текст */
+    --color-line: #E4E7EC;          /* рамки и разделители */
+
+    --color-primary: #2F6FED;       /* основные действия, ссылки */
+    --color-primary-hover: #2558C9;
+    --color-primary-soft: #EAF1FE;
+
+    --color-success: #12B76A;       /* выучено, правильный ответ */
+    --color-success-ink: #067647;
+    --color-success-soft: #E7F8EF;
+
+    --color-warning: #F79009;       /* к повторению, «Трудно» */
+    --color-warning-ink: #B54708;
+    --color-warning-soft: #FEF4E6;
+
+    --color-danger: #D92D20;        /* ошибки, удаление, «Снова» */
+    --color-danger-ink: #B42318;
+    --color-danger-soft: #FDECEA;
+}
+
+@layer base {
+    body {
+        @apply bg-page text-ink antialiased;
+    }
+    a {
+        @apply text-primary hover:underline;
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .card { @apply rounded-lg border border-line bg-surface; }
+
+    .btn {
+        @apply inline-flex h-9 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap
+            no-underline transition-colors hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40
+            disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-primary { @apply border-primary bg-primary text-white hover:bg-primary-hover; }
+    .btn-secondary { @apply border-line bg-surface text-ink hover:bg-page; }
+    .btn-danger { @apply border-line bg-surface text-danger-ink hover:border-danger hover:bg-danger-soft; }
+    .btn-ghost { @apply border-transparent bg-transparent text-muted hover:bg-page hover:text-ink; }
+    .btn-sm { @apply h-8 px-3 text-xs; }
+    .btn-icon { @apply h-8 w-8 px-0; }
+
+    .label { @apply mb-1 block text-sm font-medium text-ink; }
+    .input {
+        @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70
+            focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none;
+    }
+    textarea.input { @apply h-auto py-2; }
+    .input-error { @apply border-danger focus:border-danger focus:ring-danger/20; }
+    .error { @apply mt-1 text-xs text-danger-ink; }
+    .hint { @apply mt-1 text-xs text-muted; }
+    .checkbox { @apply h-4 w-4 rounded border-line text-primary accent-primary; }
+
+    .table { @apply w-full text-sm; }
+    .table th { @apply border-b border-line bg-page px-4 py-2 text-left text-xs font-medium tracking-wide text-muted uppercase; }
+    .table td { @apply border-b border-line px-4 py-2.5 align-middle; }
+    .table tbody tr:last-child td { @apply border-b-0; }
+    .table tbody tr:hover td { @apply bg-page/60; }
+
+    .badge { @apply inline-flex h-6 items-center gap-1 rounded px-2 text-xs font-medium whitespace-nowrap; }
+    .badge-neutral { @apply border border-line bg-page text-muted; }
+    .badge-primary { @apply bg-primary-soft text-primary; }
+    .badge-success { @apply bg-success-soft text-success-ink; }
+    .badge-warning { @apply bg-warning-soft text-warning-ink; }
+    .badge-danger { @apply bg-danger-soft text-danger-ink; }
+
+    .nav-link { @apply flex h-9 items-center gap-3 rounded-md px-3 text-sm text-ink no-underline hover:bg-page hover:no-underline; }
+    .nav-link.active { @apply bg-primary-soft font-medium text-primary; }
+    .nav-title { @apply px-3 pt-4 pb-1 text-xs font-medium tracking-wide text-muted uppercase; }
 }

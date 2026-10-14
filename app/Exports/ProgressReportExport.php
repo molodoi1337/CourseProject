@@ -2,12 +2,13 @@
 
 namespace App\Exports;
 
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 /**
  * Отчёт о прогрессе ученика в формате XLSX (три листа).
  */
-class ProgressReportExport implements WithMultipleSheets
+class ProgressReportExport implements Export, WithMultipleSheets
 {
     public function __construct(private array $report) {}
 
