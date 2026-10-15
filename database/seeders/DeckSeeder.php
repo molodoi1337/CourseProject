@@ -43,8 +43,11 @@ class DeckSeeder extends Seeder
             $owner->studiedDecks()->syncWithoutDetaching([$deck->id]);
         }
 
-        // Популярность публичных наборов: их добавили в изучаемые случайные пользователи
-        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))->get();
+        // Популярность публичных наборов: их добавили в изучаемые случайные ученики
+        // (кроме демо-ученика — его список наборов задан явно ниже)
+        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))
+            ->where('email', '!=', 'student@lexicon.test')
+            ->get();
         foreach (Deck::published()->get() as $deck) {
             $deck->learners()->syncWithoutDetaching(
                 $learners->random(rand(1, min(8, $learners->count())))->pluck('id')->all()
@@ -52,6 +55,7 @@ class DeckSeeder extends Seeder
         }
 
         // Демо-ученик изучает базовый набор и набор для путешествий
+        // (первую часть общей лексики A1 ему добавляет VocabularySeeder, который её создаёт)
         $student = User::where('email', 'student@lexicon.test')->first();
         $student->studiedDecks()->syncWithoutDetaching(
             Deck::whereIn('title', ['Английский: базовые слова', 'Английский для путешествий'])->pluck('id')->all()

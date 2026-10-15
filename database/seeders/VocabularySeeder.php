@@ -29,6 +29,7 @@ class VocabularySeeder extends Seeder
         $languageId = Language::where('code', 'en')->value('id');
         $categoryId = Category::firstOrCreate(['name' => self::CATEGORY])->id;
         $publishedAt = now()->subDays(90);
+        $firstA1Deck = null;
 
         foreach (collect($words)->groupBy('level') as $level => $levelWords) {
             // Слова уровня делятся на части поровну (не более DECK_SIZE слов), чтобы не было «обрубков»
@@ -51,6 +52,10 @@ class VocabularySeeder extends Seeder
                     ],
                 );
 
+                if ($level === 'A1' && $index === 0) {
+                    $firstA1Deck = $deck;
+                }
+
                 // Повторный запуск сидера не дублирует слова
                 if ($deck->cards()->exists()) {
                     continue;
@@ -72,13 +77,19 @@ class VocabularySeeder extends Seeder
         }
 
         $this->addLearners();
+
+        // Демо-ученик начинает изучать первую часть общей лексики A1
+        User::where('email', 'student@lexicon.test')->first()
+            ?->studiedDecks()->syncWithoutDetaching([$firstA1Deck->id]);
     }
 
     /** Популярность наборов: их добавили в изучаемые несколько учеников. */
     private function addLearners(): void
     {
         mt_srand(7);
-        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))->pluck('id');
+        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))
+            ->where('email', '!=', 'student@lexicon.test') // список наборов демо-ученика задаётся явно
+            ->pluck('id');
         $decks = Deck::whereHas('category', fn ($q) => $q->where('name', self::CATEGORY))->orderBy('id')->get();
 
         foreach ($decks as $deck) {
