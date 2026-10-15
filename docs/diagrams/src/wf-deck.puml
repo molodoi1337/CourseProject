@@ -1,0 +1,43 @@
+@startsalt wf-deck
+skinparam dpi 170
+{+
+{ <&book> <b>Лексикон</b> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | <&person> Иван Петров · Ученик <&chevron-bottom> }
+--
+{
+{
+<&dashboard> Главная
+<&media-play> Тренировка
+<b><&book> Мои наборы</b>
+<&layers> Каталог наборов
+<&bar-chart> Статистика
+<&person> Профиль
+.
+.
+.
+} | . | {
+Мои наборы <&chevron-right> Мои слова из сериалов
+{ <size:16><b>Мои слова из сериалов</b></size> | <color:white>XXXXXXXX</color> | [<&media-play> Тренировать (6)] | [<&data-transfer-download> Экспорт <&chevron-bottom>] | [<&data-transfer-upload> Импорт] | [<&pencil> Изменить] }
+.
+{ {+ Всего слов
+<b>6</b> } | . | {+ К повторению
+<b>2</b> } | . | {+ Новых на сегодня
+<b>4</b> } | . | {+ Английский · B1
+Личный набор } }
+.
+{+
+Поиск | . | Статус | . | . | . | Часть речи
+"<&magnifying-glass> Слово или перевод   " | . | { (X) Все | () Новое | () Изучается | () Выучено } | . | [ ] Только к повторению | . | ^Все          ^
+[Применить] | [<&x> Сбросить] | * | * | * | * | *
+}
+.
+{#
+<b>Слова | * | * | * | * | * | [<&plus> Добавить слово]
+<b>Слово <&elevator> | <b>Перевод | <b>Часть речи | <b>Статус | <b>Следующее повторение <&elevator> | <b>Добавлено <&arrow-thick-top> | .
+awkward [ˈɔːkwəd] | неловкий | прилагательное | Изучается | 18.10.2026 | 14.10.2026 | <&pencil> <&trash>
+figure out | разобраться, понять | глагол | Новое | — | 14.10.2026 | <&pencil> <&trash>
+deal [diːl] | сделка, договорённость | существительное | Выучено | 20.11.2026 | 14.10.2026 | <&pencil> <&trash>
+}
+}
+}
+}
+@endsalt

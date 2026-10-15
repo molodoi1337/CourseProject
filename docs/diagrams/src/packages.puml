@@ -1,0 +1,69 @@
+@startuml packages
+!include style.iuml
+skinparam packageStyle folder
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam defaultTextAlignment left
+
+package "routes" as routes {
+  label "web.php — маршруты\nи группы посредников" as l_routes
+}
+package "app/Http/Middleware" as mw {
+  label "EnsureUserHasRole\nEnsureUserIsActive\nTrackLastActivity" as l_mw
+}
+package "app/Http/Controllers" as ctrl {
+  label "Catalog, Deck, Card, Study,\nStats, Import, Export, Profile,\nDashboard, Home\nAdmin\\*, Auth\\*" as l_ctrl
+}
+package "app/Http/Requests" as req {
+  label "DeckRequest, CardRequest\nAuth\\LoginRequest\nAuth\\RegisterRequest" as l_req
+}
+package "app/Policies" as pol {
+  label "DeckPolicy" as l_pol
+}
+package "app/Services" as svc {
+  label "Srs: SchedulerInterface, Sm2Scheduler,\nCardState, ReviewService\nStudyQueueService, StatsService,\nReportService, CardImportService" as l_svc
+}
+package "app/Exports, app/Imports" as io {
+  label "DeckExport, TemplateExport,\nProgressReportExport, ArraySheet\nRowsImport" as l_io
+}
+package "app/Models" as models {
+  label "User, Role, Deck, Card,\nCardProgress, Review,\nLanguage, Category" as l_models
+}
+package "app/Enums" as enums {
+  label "Rating, CardStatus,\nLevel, PartOfSpeech" as l_enums
+}
+package "app/Support" as support {
+  label "Format" as l_support
+}
+package "resources/views" as views {
+  label "шаблоны Blade: layouts, components,\ncatalog, decks, study, stats,\nadmin, reports" as l_views
+}
+package "resources/js, resources/css" as assets {
+  label "app.js, study.js, charts.js\napp.css (Tailwind CSS)" as l_assets
+}
+package "database" as db {
+  label "migrations, seeders,\nsql, import" as l_db
+}
+package "Сторонние библиотеки (vendor)" as vendor {
+  label "Laravel Framework 13\nLaravel Excel 4\nlaravel-dompdf 3" as l_vendor
+}
+
+routes ..> mw
+routes ..> ctrl
+ctrl ..> req
+ctrl ..> pol
+ctrl ..> svc
+ctrl ..> io
+ctrl ..> views
+ctrl ..> support
+svc ..> models
+svc ..> io
+io ..> models
+pol ..> models
+models ..> enums
+views ..> assets
+db ..> models
+ctrl ..> vendor
+svc ..> vendor
+models ..> vendor
+@enduml

@@ -1,0 +1,41 @@
+@startsalt wf-admin-users
+skinparam dpi 170
+{+
+{ <&book> <b>Лексикон</b> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | <&person> Администратор · Администратор <&chevron-bottom> }
+--
+{
+{
+<&dashboard> Главная
+<&media-play> Тренировка
+<&book> Мои наборы
+<&layers> Каталог наборов
+<&bar-chart> Статистика
+<&person> Профиль
+.
+<i>Администрирование</i>
+<&shield> Панель
+<b><&people> Пользователи</b>
+<&globe> Публичные наборы
+<&text> Языки
+<&tags> Категории
+} | . | {
+Администрирование <&chevron-right> Пользователи
+{ <size:16><b>Пользователи</b></size> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | [<&document> Экспорт в CSV] }
+.
+{+
+Поиск | . | Роль | . | Состояние
+"<&magnifying-glass> Имя или электронная почта   " | . | ^Все роли    ^ | . | { (X) Все | () Активные | () Заблокированные }
+[Применить] | [<&x> Сбросить] | * | * | *
+}
+.
+{#
+<b>Имя <&elevator> | <b>Электронная почта | <b>Роль | <b>Состояние | <b>Наборов | <b>Регистрация <&arrow-thick-bottom> | <b>Активность <&elevator> | .
+Администратор (вы) | admin@lexicon.test | Администратор | Активен | 6 | 14.10.2026 | 14.10.2026 22:40 | <&pencil>
+Иван Петров | student@lexicon.test | Ученик | Активен | 1 | 14.10.2026 | 14.10.2026 22:38 | <&ban> <&pencil> <&trash>
+Заблокированный пользователь | blocked@lexicon.test | Ученик | <color:#B42318>Заблокирован</color> | 0 | 14.10.2026 | 13.10.2026 16:38 | <&lock-unlocked> <&pencil> <&trash>
+… | … | … | … | … | … | … | …
+}
+}
+}
+}
+@endsalt

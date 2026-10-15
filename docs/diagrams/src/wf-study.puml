@@ -1,0 +1,40 @@
+@startsalt wf-study
+skinparam dpi 170
+{+
+{ <&book> <b>Лексикон</b> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | <&person> Иван Петров · Ученик <&chevron-bottom> }
+--
+{
+{
+<&dashboard> Главная
+<b><&media-play> Тренировка</b>
+<&book> Мои наборы
+<&layers> Каталог наборов
+<&bar-chart> Статистика
+<&person> Профиль
+.
+.
+.
+} | . | {
+<size:16><b>Тренировка</b></size>
+{ Осталось карточек: <b>25</b> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | 4% }
+<color:#2F6FED>■■■</color><color:#BBBBBB>■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■</color>
+.
+{+
+<color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color>
+<color:#667085>Английский: базовые слова</color>
+<size:26><b>food</b></size>   <&volume-high>
+<color:#667085>[fuːd]</color>
+--
+<size:18>еда</size>
+<color:#667085>существительное</color>
+{+ <i>The food here is very good.</i>
+Еда здесь очень хорошая. }
+.
+}
+.
+{ [ Снова · 1 дн. ] | [ Трудно · 1,2 мес. ] | [ Хорошо · 1,2 мес. ] | [ Легко · 1,3 мес. ] }
+<&keyboard> Пробел — показать ответ, 1–4 — оценка
+}
+}
+}
+@endsalt

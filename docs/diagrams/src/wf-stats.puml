@@ -1,0 +1,58 @@
+@startsalt wf-stats
+skinparam dpi 170
+{+
+{ <&book> <b>Лексикон</b> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | <&person> Иван Петров · Ученик <&chevron-bottom> }
+--
+{
+{
+<&dashboard> Главная
+<&media-play> Тренировка
+<&book> Мои наборы
+<&layers> Каталог наборов
+<b><&bar-chart> Статистика</b>
+<&person> Профиль
+.
+.
+.
+} | . | {
+{ <size:16><b>Статистика</b></size> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | {/ 7 дней | <b>30 дней</b> | 90 дней } }
+.
+{ {+ Повторений за период
+<b>244</b> } | . | {+ Правильных ответов
+<b>91%</b> } | . | {+ Дней с тренировками
+<b>21</b> } | . | {+ Дней подряд
+<b>4</b> } }
+.
+{
+{+
+<b>Повторения по дням</b>
+<color:#12B76A>▂▅▃▇▂▆█▃▅▇▂▄▆▃█▅▂▆▄▇</color>  <color:#667085>(столбчатая диаграмма:</color>
+<color:#667085>правильные ответы и ошибки по дням)</color>
+} | . | {+
+<b>Слова по статусам</b>
+<color:#F79009>◕</color>  <color:#667085>(кольцевая диаграмма:</color>
+<color:#667085>новые, изучаются, выучены)</color>
+}
+{+
+<b>Доля правильных ответов</b>
+<color:#2F6FED>‾\_/‾‾\__/‾‾‾\/‾‾</color>  <color:#667085>(линейный график, %)</color>
+} | . | {+
+<b>Прогноз на 14 дней</b>
+<color:#2F6FED>█▅▃▃▁▂▆▃▂▁▂▂</color>  <color:#667085>(повторения по дням)</color>
+}
+{+
+<b>Трудные слова</b>
+{# <b>Слово | <b>Перевод | <b>Набор | <b>Забыто раз | <b>Лёгкость
+thank you | спасибо | Английский: базовые слова | 2 | 2,22
+crowded | многолюдный | Английский для путешествий | 1 | 2,36 }
+} | . | {+
+<b>Отчёт о прогрессе</b>
+С | По
+"15.09.2026" | "14.10.2026"
+[<&data-transfer-download> PDF] | [<&spreadsheet> XLSX]
+}
+}
+}
+}
+}
+@endsalt

@@ -1,0 +1,68 @@
+@startuml nav-map
+!include style.iuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 45
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2A37
+}
+
+package "Доступно всем" {
+  rectangle "Главная\n(для гостя)" as home
+  rectangle "Каталог наборов" as catalog
+  rectangle "Слова набора\nв каталоге" as catshow
+  rectangle "Пробная\nтренировка" as demo
+}
+
+package "Только для гостя" {
+  rectangle "Вход" as login
+  rectangle "Регистрация" as register
+}
+
+package "Ученик и администратор" {
+  rectangle "Главная ученика" as dashboard
+  rectangle "Тренировка" as study
+  rectangle "Мои наборы" as decks
+  rectangle "Страница набора\n(слова, статусы)" as deckshow
+  rectangle "Создание и\nизменение набора" as deckform
+  rectangle "Добавление и\nизменение слова" as cardform
+  rectangle "Импорт слов" as import
+  rectangle "Статистика и\nотчёт о прогрессе" as stats
+  rectangle "Профиль" as profile
+}
+
+package "Только для администратора" {
+  rectangle "Панель администратора\nи сводный отчёт" as admin
+  rectangle "Пользователи" as users
+  rectangle "Изменение\nпользователя" as useredit
+  rectangle "Публичные наборы\n(модерация)" as moder
+  rectangle "Языки" as langs
+  rectangle "Категории" as cats
+}
+
+home --> catalog
+catalog --> catshow
+catshow --> demo
+home --> login
+home --> register
+login --> dashboard
+register --> dashboard
+login --> admin
+dashboard --> study
+dashboard --> decks
+dashboard --> stats
+dashboard --> profile
+decks --> deckshow
+decks --> deckform
+deckshow --> cardform
+deckshow --> import
+deckshow --> study
+catshow --> decks : добавить\nв мои наборы
+admin --> users
+users --> useredit
+admin --> moder
+admin --> langs
+admin --> cats
+@enduml

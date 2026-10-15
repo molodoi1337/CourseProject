@@ -1,0 +1,38 @@
+@startuml palette
+!include style.iuml
+skinparam nodesep 12
+skinparam ranksep 12
+skinparam rectangle {
+  BorderColor #98A2B3
+  FontSize 12
+}
+
+rectangle "<color:#1F2A37><b>Фон страницы</b></color>\n<color:#1F2A37>~#F5F7FA</color>\n " as c00 #F5F7FA
+rectangle "<color:#1F2A37><b>Поверхности</b></color>\n<color:#1F2A37>~#FFFFFF</color>\n " as c01 #FFFFFF
+rectangle "<color:#FFFFFF><b>Текст, шапка</b></color>\n<color:#FFFFFF>~#1F2A37</color>\n " as c02 #1F2A37
+rectangle "<color:#FFFFFF><b>Второстепенный текст</b></color>\n<color:#FFFFFF>~#667085</color>\n " as c03 #667085
+rectangle "<color:#1F2A37><b>Рамки, разделители</b></color>\n<color:#1F2A37>~#E4E7EC</color>\n " as c04 #E4E7EC
+
+rectangle "<color:#FFFFFF><b>Основной (действия)</b></color>\n<color:#FFFFFF>~#2F6FED</color>\n " as c10 #2F6FED
+rectangle "<color:#1F2A37><b>Успех, «Выучено»</b></color>\n<color:#1F2A37>~#12B76A</color>\n " as c11 #12B76A
+rectangle "<color:#1F2A37><b>Внимание, «К повторению»</b></color>\n<color:#1F2A37>~#F79009</color>\n " as c12 #F79009
+rectangle "<color:#FFFFFF><b>Ошибка, удаление, «Снова»</b></color>\n<color:#FFFFFF>~#D92D20</color>\n " as c13 #D92D20
+
+rectangle "<color:#2558C9><b>Ссылки, значок уровня</b></color>\n<color:#2558C9>~#2558C9 на ~#EAF1FE</color>\n " as c20 #EAF1FE
+rectangle "<color:#067647><b>Значок «Выучено»</b></color>\n<color:#067647>~#067647 на ~#E7F8EF</color>\n " as c21 #E7F8EF
+rectangle "<color:#B54708><b>Значок «Изучается»</b></color>\n<color:#B54708>~#B54708 на ~#FEF4E6</color>\n " as c22 #FEF4E6
+rectangle "<color:#B42318><b>Значок «Заблокирован»</b></color>\n<color:#B42318>~#B42318 на ~#FDECEA</color>\n " as c23 #FDECEA
+
+c00 -[hidden]right- c01
+c01 -[hidden]right- c02
+c02 -[hidden]right- c03
+c03 -[hidden]right- c04
+c10 -[hidden]right- c11
+c11 -[hidden]right- c12
+c12 -[hidden]right- c13
+c20 -[hidden]right- c21
+c21 -[hidden]right- c22
+c22 -[hidden]right- c23
+c00 -[hidden]down- c10
+c10 -[hidden]down- c20
+@enduml

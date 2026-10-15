@@ -1,0 +1,75 @@
+@startuml class-srs
+!include style.iuml
+skinparam nodesep 60
+skinparam ranksep 60
+hide empty members
+
+class StudyController {
+  -reviews : ReviewService
+  +show(request, queue : StudyQueueService, deck : ?Deck) : View
+  +review(request, card : Card) : JsonResponse
+}
+
+class StudyQueueService {
+  +{static} MAX_DUE = 200
+  +queue(user : User, deck : ?Deck) : Collection
+  +dueCount(user : User, deck : ?Deck) : int
+  +newCount(user : User, deck : ?Deck) : int
+  +newCardsLeftToday(user : User) : int
+}
+
+class ReviewService {
+  -scheduler : SchedulerInterface
+  +review(user : User, card : Card, rating : Rating, now : ?DateTime) : CardProgress
+  +previewIntervals(progress : ?CardProgress) : array
+  -stateOf(progress : ?CardProgress) : CardState
+}
+
+interface SchedulerInterface <<interface>> {
+  +schedule(state : CardState, rating : Rating) : CardState
+}
+
+class Sm2Scheduler {
+  +{static} MIN_EASE_FACTOR = 1.3
+  +{static} FIRST_INTERVAL = 1
+  +{static} SECOND_INTERVAL = 6
+  +schedule(state : CardState, rating : Rating) : CardState
+  +nextEaseFactor(easeFactor : float, q : int) : float
+}
+
+class CardState <<value object>> {
+  +repetitions : int {readOnly}
+  +intervalDays : int {readOnly}
+  +easeFactor : float {readOnly}
+  +{static} initial() : CardState
+}
+
+enum Rating <<enum>> {
+  Again, Hard, Good, Easy
+  +quality() : int
+}
+
+class AppServiceProvider {
+  +register() : void
+}
+
+class CardProgress <<Model>>
+class Review <<Model>>
+
+StudyController --> ReviewService
+StudyController ..> StudyQueueService
+ReviewService o--> SchedulerInterface
+SchedulerInterface <|.. Sm2Scheduler
+Sm2Scheduler ..> CardState : <<create>>
+Sm2Scheduler ..> Rating
+ReviewService ..> CardProgress : сохраняет
+ReviewService ..> Review : создаёт
+AppServiceProvider ..> Sm2Scheduler : связывает с\nSchedulerInterface
+
+note right of SchedulerInterface
+  Паттерн «Стратегия»: другой алгоритм
+  подключается новой реализацией
+  интерфейса без изменения контроллера
+  и интерфейса пользователя
+end note
+@enduml

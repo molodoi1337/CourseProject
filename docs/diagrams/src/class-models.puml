@@ -1,0 +1,128 @@
+@startuml class-models
+!include style.iuml
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 60
+hide empty members
+
+class Role <<Model>> {
+  +code : string
+  +name : string
+  --
+  +users() : HasMany
+  +{static} idByCode(code : string) : int
+}
+
+class User <<Model>> {
+  +name : string
+  +email : string
+  -password : string
+  +is_blocked : bool
+  +daily_new_limit : int
+  +last_active_at : DateTime
+  --
+  +role() : BelongsTo
+  +decks() : HasMany
+  +studiedDecks() : BelongsToMany
+  +hasRole(code : string) : bool
+  +isAdmin() : bool
+  +isStudying(deck : Deck) : bool
+}
+
+class Language <<Model>> {
+  +code : string
+  +name : string
+}
+
+class Category <<Model>> {
+  +name : string
+}
+
+class Deck <<Model>> {
+  +title : string
+  +description : string
+  +level : Level
+  +is_public : bool
+  +published_at : DateTime
+  --
+  +owner() : BelongsTo
+  +cards() : HasMany
+  +learners() : BelongsToMany
+  +published(query) : void
+  +search(query, term : string) : void
+  +isOwnedBy(user : User) : bool
+}
+
+class Card <<Model>> {
+  +word : string
+  +translation : string
+  +transcription : string
+  +part_of_speech : PartOfSpeech
+  +example : string
+  +example_translation : string
+  --
+  +deck() : BelongsTo
+  +progress() : HasMany
+}
+
+class CardProgress <<Model>> {
+  +repetitions : int
+  +interval_days : int
+  +ease_factor : float
+  +lapses : int
+  +due_at : DateTime
+  +last_reviewed_at : DateTime
+  --
+  +status() : CardStatus
+  +isDue() : bool
+}
+
+class Review <<Model>> {
+  +rating : Rating
+  +interval_before : int
+  +interval_after : int
+  +ease_factor_after : float
+  +reviewed_at : DateTime
+}
+
+enum Level <<enum>> {
+  A1, A2, B1, B2, C1, C2
+  +label() : string
+}
+
+enum PartOfSpeech <<enum>> {
+  Noun, Verb, Adjective, …
+  +label() : string
+  +{static} fromText(text : string) : PartOfSpeech
+}
+
+enum Rating <<enum>> {
+  Again = 1, Hard = 2
+  Good = 3, Easy = 4
+  +quality() : int
+  +label() : string
+  +isCorrect() : bool
+}
+
+enum CardStatus <<enum>> {
+  New, Learning, Learned
+  +{static} fromInterval(days : int) : CardStatus
+  +label() : string
+}
+
+Role "1" -- "0..*" User
+User "1" -- "0..*" Deck : автор >
+User "0..*" -- "0..*" Deck : изучает >
+Language "1" -- "0..*" Deck
+Category "0..1" -- "0..*" Deck
+Deck "1" *-- "0..*" Card
+User "1" -- "0..*" CardProgress
+Card "1" *-- "0..*" CardProgress
+User "1" -- "0..*" Review
+Card "1" *-- "0..*" Review
+
+Deck ..> Level
+Card ..> PartOfSpeech
+Review ..> Rating
+CardProgress ..> CardStatus
+@enduml

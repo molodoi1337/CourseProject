@@ -1,0 +1,19 @@
+@startuml state-card
+!include style.iuml
+skinparam nodesep 60
+skinparam ranksep 60
+
+state "Новое" as New
+state "Изучается" as Learning
+state "Выучено" as Learned
+New : прогресса нет
+Learning : интервал < 21 дня
+Learned : интервал ≥ 21 дня
+
+[*] --> New : слово добавлено\nв изучаемый набор
+New --> Learning : первый ответ\n(любая оценка)
+Learning --> Learning : ответ, новый\nинтервал < 21 дня
+Learning --> Learned : ответ, новый\nинтервал ≥ 21 дня
+Learned --> Learned : «Трудно», «Хорошо»,\n«Легко»
+Learned --> Learning : «Снова»\n(интервал = 1 день)
+@enduml

@@ -1,0 +1,23 @@
+@startsalt wf-login
+skinparam dpi 170
+{
+.
+{ <color:white>XXXXXXXXXXXX</color> | <&book> <b><size:16>Лексикон</size></b> }
+.
+{+
+<size:16><b>Вход</b></size>
+.
+Электронная почта
+"name@example.com               "
+Пароль
+"********                       "
+[ ] Запомнить меня
+.
+[<&account-login>               Войти               ]
+.
+Нет аккаунта? <color:#2F6FED>Зарегистрируйтесь</color>
+}
+.
+{ <color:white>XXXXX</color> | <color:#2F6FED>Посмотреть каталог без регистрации</color> }
+}
+@endsalt

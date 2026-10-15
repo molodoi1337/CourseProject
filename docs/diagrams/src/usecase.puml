@@ -1,0 +1,72 @@
+@startuml usecase
+!include style.iuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam nodesep 25
+skinparam ranksep 90
+
+actor "Гость" as guest
+actor "Ученик" as learner
+actor "Администратор" as admin
+learner <|-- admin
+
+rectangle "Веб-приложение «Лексикон»" {
+  package "Каталог и вход" {
+    usecase "Просмотреть каталог\nнаборов" as UC_catalog
+    usecase "Искать, фильтровать\nи сортировать наборы" as UC_filter
+    usecase "Просмотреть слова\nнабора" as UC_words
+    usecase "Пройти пробную\nтренировку" as UC_demo
+    usecase "Зарегистрироваться" as UC_reg
+    usecase "Войти в систему" as UC_login
+  }
+
+  package "Обучение" {
+    usecase "Вести свои наборы\nи слова" as UC_decks
+    usecase "Добавить набор\nиз каталога" as UC_add
+    usecase "Пройти тренировку" as UC_study
+    usecase "Оценить ответ" as UC_rate
+    usecase "Рассчитать интервал\nпо алгоритму SM-2" as UC_sm2
+    usecase "Импортировать слова\nиз CSV или XLSX" as UC_import
+    usecase "Экспортировать набор\nв CSV, XLSX, JSON" as UC_export
+    usecase "Просмотреть\nстатистику" as UC_stats
+    usecase "Сформировать отчёт\nо прогрессе" as UC_report
+    usecase "Изменить профиль\nи пароль" as UC_profile
+  }
+
+  package "Администрирование" {
+    usecase "Управлять\nпользователями" as UC_users
+    usecase "Заблокировать\nпользователя" as UC_block
+    usecase "Изменить роль\nпользователя" as UC_role
+    usecase "Вести справочники\nязыков и категорий" as UC_dict
+    usecase "Модерировать\nкаталог" as UC_moder
+    usecase "Сформировать сводный\nотчёт по пользователям" as UC_admreport
+  }
+}
+
+guest --> UC_catalog
+guest --> UC_words
+guest --> UC_demo
+guest --> UC_reg
+guest --> UC_login
+UC_catalog <.. UC_filter : <<extend>>
+
+learner --> UC_catalog
+learner --> UC_decks
+learner --> UC_add
+learner --> UC_study
+learner --> UC_import
+learner --> UC_export
+learner --> UC_stats
+learner --> UC_report
+learner --> UC_profile
+UC_study ..> UC_rate : <<include>>
+UC_rate ..> UC_sm2 : <<include>>
+
+admin --> UC_users
+admin --> UC_dict
+admin --> UC_moder
+admin --> UC_admreport
+UC_users <.. UC_block : <<extend>>
+UC_users <.. UC_role : <<extend>>
+@enduml

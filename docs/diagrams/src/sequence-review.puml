@@ -1,0 +1,41 @@
+@startuml sequence-review
+!include style.iuml
+autonumber
+skinparam sequenceMessageAlign left
+
+actor "Ученик" as U
+participant "Экран тренировки\n(Alpine.js)" as UI
+participant "StudyController" as C
+participant "ReviewService" as RS
+participant "Sm2Scheduler" as S
+database "MySQL" as DB
+
+U -> UI : нажимает «Хорошо» (клавиша 3)
+UI -> C : POST /study/cards/{id}/review\nrating = 3, X-CSRF-TOKEN
+activate C
+note right of C
+  До контроллера запрос проходят
+  посредники: сессия, проверка CSRF,
+  auth, проверка блокировки
+end note
+C -> C : проверить rating (1–4) и что\nнабор изучается пользователем
+C -> RS : review(user, card, Rating::Good)
+activate RS
+RS -> DB : начать транзакцию
+RS -> DB : найти card_progress по user_id и card_id
+DB --> RS : прогресс или «записи нет»
+RS -> S : schedule(state, Rating::Good)
+activate S
+S --> RS : новое состояние (n, I, EF)
+deactivate S
+RS -> DB : сохранить card_progress (INSERT или UPDATE)
+RS -> DB : добавить запись в reviews
+RS -> DB : зафиксировать транзакцию
+RS --> C : CardProgress
+deactivate RS
+C -> RS : previewIntervals(progress)
+RS --> C : интервалы для четырёх кнопок
+C --> UI : 200 OK, JSON:\ninterval_days, due, intervals
+deactivate C
+UI -> U : показывает следующую карточку
+@enduml

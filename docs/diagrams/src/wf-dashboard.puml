@@ -1,0 +1,36 @@
+@startsalt wf-dashboard
+skinparam dpi 170
+{+
+{ <&book> <b>Лексикон</b> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | <&person> Иван Петров · Ученик <&chevron-bottom> }
+--
+{
+{
+<b><&dashboard> Главная</b>
+<&media-play> Тренировка
+<&book> Мои наборы
+<&layers> Каталог наборов
+<&bar-chart> Статистика
+<&person> Профиль
+.
+.
+.
+} | . | {
+{ <size:16><b>Главная</b></size> | <color:white>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</color> | [<&media-play> Начать тренировку] }
+Здравствуйте, Иван Петров! Сегодня вас ждут 18 слов на повторение и 10 новых слов.
+.
+{ {+ <&clock> К повторению
+<size:16><b>18</b></size> } | . | {+ <&plus> Новых на сегодня
+<size:16><b>10</b></size> } | . | {+ <&badge> Выучено слов
+<size:16><b>7</b></size> } | . | {+ <&fire> Дней подряд
+<size:16><b>3</b></size> } }
+.
+{#
+<b>Мои наборы | * | <&arrow-right> Все наборы
+Английский: базовые слова · 40 слов | <i>К повторению: 10</i> | [<&media-play> Тренировать]
+Английский для путешествий · 30 слов | <i>К повторению: 8</i> | [<&media-play> Тренировать]
+Немецкий: первые слова · 20 слов | Повторено | [<&media-play> Тренировать]
+}
+}
+}
+}
+@endsalt
