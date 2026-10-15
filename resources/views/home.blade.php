@@ -1,3 +1,4 @@
+@use('App\Support\Format')
 <x-layouts.app title="Изучайте иностранные слова">
     <section class="card mb-6 grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr]">
         <div>
@@ -43,7 +44,7 @@
                     @if ($deck->level)<x-badge color="primary">{{ $deck->level->value }}</x-badge>@endif
                 </div>
                 <div class="mb-1 font-semibold">{{ $deck->title }}</div>
-                <div class="text-sm text-muted">{{ $deck->cards_count }} слов · изучают {{ $deck->learners_count }}</div>
+                <div class="text-sm text-muted">{{ $deck->cards_count }} {{ Format::plural($deck->cards_count, 'слово', 'слова', 'слов') }} · {{ Format::plural($deck->learners_count, 'изучает', 'изучают', 'изучают') }} {{ $deck->learners_count }}</div>
             </a>
         @endforeach
     </div>

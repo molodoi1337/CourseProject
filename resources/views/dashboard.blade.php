@@ -1,3 +1,4 @@
+@use('App\Support\Format')
 <x-layouts.app title="Главная">
     <x-slot:actions>
         <a href="{{ route('study') }}" class="btn btn-primary"><x-icon name="play" />Начать тренировку</a>
@@ -5,7 +6,7 @@
 
     <p class="-mt-4 mb-6 text-muted">Здравствуйте, {{ $user->name }}!
         @if ($due + $new > 0)
-            Сегодня вас ждут {{ $due }} {{ trans_choice('слово|слова|слов', $due) }} на повторение и {{ $new }} {{ trans_choice('новое слово|новых слова|новых слов', $new) }}.
+            Сегодня вас ждут {{ $due }} {{ Format::plural($due, 'слово', 'слова', 'слов') }} на повторение и {{ $new }} {{ Format::plural($new, 'новое слово', 'новых слова', 'новых слов') }}.
         @else
             На сегодня всё повторено — отличная работа!
         @endif
@@ -27,7 +28,7 @@
             <div class="flex flex-wrap items-center gap-4 border-b border-line px-4 py-3 last:border-b-0">
                 <div class="min-w-0 flex-1">
                     <a href="{{ route('decks.show', $deck) }}" class="font-medium">{{ $deck->title }}</a>
-                    <div class="text-sm text-muted">{{ $deck->language->name }} · {{ $deck->cards_count }} слов</div>
+                    <div class="text-sm text-muted">{{ $deck->language->name }} · {{ $deck->cards_count }} {{ Format::plural($deck->cards_count, 'слово', 'слова', 'слов') }}</div>
                 </div>
                 @if ($deck->due_count > 0)
                     <x-badge color="warning">К повторению: {{ $deck->due_count }}</x-badge>
