@@ -7,6 +7,8 @@ use App\Models\Deck;
 use App\Models\Language;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * Демонстрационные наборы слов из файла data/decks.php.
@@ -45,13 +47,17 @@ class DeckSeeder extends Seeder
 
         // Популярность публичных наборов: их добавили в изучаемые случайные ученики
         // (кроме демо-ученика — его список наборов задан явно ниже)
-        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))
+        // Генератор с фиксированным начальным значением даёт одинаковый выбор при каждом запуске
+        // (методы коллекций random() и shuffle() используют криптографический генератор без начального значения)
+        $random = new Randomizer(new Mt19937(2026));
+        $learnerIds = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))
             ->where('email', '!=', 'student@lexicon.test')
-            ->get();
-        foreach (Deck::published()->get() as $deck) {
-            $deck->learners()->syncWithoutDetaching(
-                $learners->random(rand(1, min(8, $learners->count())))->pluck('id')->all()
-            );
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+        foreach (Deck::published()->orderBy('id')->get() as $deck) {
+            $count = $random->getInt(1, min(8, count($learnerIds)));
+            $deck->learners()->syncWithoutDetaching(array_slice($random->shuffleArray($learnerIds), 0, $count));
         }
 
         // Демо-ученик изучает базовый набор и набор для путешествий

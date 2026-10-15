@@ -11,6 +11,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Одинаковые демонстрационные данные при каждом запуске: генератор случайных чисел
+        // и Faker (имена и адреса учеников) начинают с фиксированного значения
+        mt_srand(2026);
+        fake()->seed(2026);
+
         $this->call([
             RoleSeeder::class,
             DictionarySeeder::class,

@@ -6,8 +6,11 @@ use App\Models\Category;
 use App\Models\Deck;
 use App\Models\Language;
 use App\Models\User;
+use App\Support\Format;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * Большой англо-русский словарь (около 7800 слов) в виде публичных наборов по уровням.
@@ -41,7 +44,7 @@ class VocabularySeeder extends Seeder
                 $deck = $admin->decks()->updateOrCreate(
                     ['title' => "Английский {$level}: общая лексика, часть {$number} из {$parts->count()}"],
                     [
-                        'description' => "{$part->count()} слов уровня {$level} из общего англо-русского словаря. "
+                        'description' => $part->count().' '.Format::plural($part->count(), 'слово', 'слова', 'слов')." уровня {$level} из общего англо-русского словаря. "
                             .'Слова расположены по убыванию частоты употребления: в первой части уровня — самые частые. '
                             .'Уровень определён автоматически по частоте слова в английских текстах.',
                         'language_id' => $languageId,
@@ -86,16 +89,20 @@ class VocabularySeeder extends Seeder
     /** Популярность наборов: их добавили в изучаемые несколько учеников. */
     private function addLearners(): void
     {
-        mt_srand(7);
-        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))
+        // Генератор с фиксированным начальным значением: одинаковый результат при каждом запуске.
+        // Collection::shuffle() в Laravel 13 не принимает начальное значение (лишний аргумент PHP молча отбрасывает)
+        $random = new Randomizer(new Mt19937(7));
+        $learnerIds = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))
             ->where('email', '!=', 'student@lexicon.test') // список наборов демо-ученика задаётся явно
-            ->pluck('id');
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
         $decks = Deck::whereHas('category', fn ($q) => $q->where('name', self::CATEGORY))->orderBy('id')->get();
 
         foreach ($decks as $deck) {
-            $count = min($learners->count(), mt_rand(0, 6));
+            $count = min(count($learnerIds), $random->getInt(0, 6));
             if ($count > 0) {
-                $deck->learners()->syncWithoutDetaching($learners->shuffle(mt_rand())->take($count)->all());
+                $deck->learners()->syncWithoutDetaching(array_slice($random->shuffleArray($learnerIds), 0, $count));
             }
         }
     }

@@ -17,6 +17,9 @@ class UserFactory extends Factory
 
     public function definition(): array
     {
+        // Последнее посещение — после регистрации
+        $registeredAt = fake()->dateTimeBetween('-40 days', '-1 day');
+
         return [
             'role_id' => fn () => Role::firstOrCreate(['code' => Role::LEARNER], ['name' => 'Ученик'])->id,
             'name' => fake()->name(),
@@ -24,9 +27,9 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'is_blocked' => false,
             'daily_new_limit' => 10,
-            'last_active_at' => fake()->dateTimeBetween('-30 days'),
+            'last_active_at' => fake()->dateTimeBetween($registeredAt),
             'remember_token' => Str::random(10),
-            'created_at' => fake()->dateTimeBetween('-40 days', '-1 day'),
+            'created_at' => $registeredAt,
         ];
     }
 
