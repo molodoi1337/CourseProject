@@ -54,9 +54,10 @@ class Sm2SchedulerTest extends TestCase
 
     public function test_floating_point_error_does_not_add_extra_day(): void
     {
-        $state = $this->scheduler->schedule(new CardState(3, 10, 2.3), Rating::Good);
+        // В двоичной арифметике 75 · 1,36 = 102,00000000000001, и округление вверх дало бы 103
+        $state = $this->scheduler->schedule(new CardState(3, 75, 1.36), Rating::Good);
 
-        $this->assertSame(23, $state->intervalDays); // 10 · 2,3 = 22,999… в двоичной арифметике
+        $this->assertSame(102, $state->intervalDays);
     }
 
     public function test_again_resets_repetitions_and_keeps_ease_factor(): void
