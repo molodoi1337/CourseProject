@@ -21,6 +21,7 @@
 
     --color-primary: #2F6FED;       /* основные действия, ссылки */
     --color-primary-hover: #2558C9;
+    --color-primary-ink: #2558C9;   /* текст на светлом фоне: ссылки, значки, активное меню */
     --color-primary-soft: #EAF1FE;
 
     --color-success: #12B76A;       /* выучено, правильный ответ */
@@ -41,7 +42,7 @@
         @apply bg-page text-ink antialiased;
     }
     a {
-        @apply text-primary hover:underline;
+        @apply text-primary-ink hover:underline;
     }
     [x-cloak] {
         display: none !important;
@@ -82,12 +83,12 @@
 
     .badge { @apply inline-flex h-6 items-center gap-1 rounded px-2 text-xs font-medium whitespace-nowrap; }
     .badge-neutral { @apply border border-line bg-page text-muted; }
-    .badge-primary { @apply bg-primary-soft text-primary; }
+    .badge-primary { @apply bg-primary-soft text-primary-ink; }
     .badge-success { @apply bg-success-soft text-success-ink; }
     .badge-warning { @apply bg-warning-soft text-warning-ink; }
     .badge-danger { @apply bg-danger-soft text-danger-ink; }
 
     .nav-link { @apply flex h-9 items-center gap-3 rounded-md px-3 text-sm text-ink no-underline hover:bg-page hover:no-underline; }
-    .nav-link.active { @apply bg-primary-soft font-medium text-primary; }
+    .nav-link.active { @apply bg-primary-soft font-medium text-primary-ink; }
     .nav-title { @apply px-3 pt-4 pb-1 text-xs font-medium tracking-wide text-muted uppercase; }
 }

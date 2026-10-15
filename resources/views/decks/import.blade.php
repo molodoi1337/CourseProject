@@ -5,7 +5,7 @@
             <h2 class="mb-4 font-semibold">Загрузка файла</h2>
             <label class="label" for="file">Файл CSV или XLSX (до 2 МБ)</label>
             <input id="file" name="file" type="file" accept=".csv,.xlsx" required
-                   class="input h-auto py-1.5 file:mr-3 file:rounded file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-sm file:text-primary @error('file') input-error @enderror">
+                   class="input h-auto py-1.5 file:mr-3 file:rounded file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-sm file:text-primary-ink @error('file') input-error @enderror">
             @error('file')<p class="error">{{ $message }}</p>@enderror
             <div class="mt-4 flex gap-2">
                 <button class="btn btn-primary"><x-icon name="upload" />Импортировать</button>
