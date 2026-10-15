@@ -77,7 +77,7 @@
                     <p class="error mt-2 text-center" x-show="error" x-text="error"></p>
                 </div>
                 <p class="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-                    <x-icon name="keyboard" class="size-3.5" />Пробел — показать ответ, 1–4 — оценка. Под кнопкой — через сколько слово появится снова.
+                    <x-icon name="keyboard" class="size-3.5" />Пробел — показать ответ, 1–4 — оценка.@unless ($demo) Под кнопкой — через сколько слово появится снова.@endunless
                 </p>
             </div>
 

@@ -41,8 +41,11 @@ class ImportController extends Controller
             $message .= ' Строк с ошибками: '.count($result['errors']).'.';
         }
 
+        // Зелёное сообщение — загружено всё, жёлтое — часть строк с ошибками, красное — не загружено ничего
+        $type = $result['imported'] === 0 ? 'error' : ($result['errors'] ? 'warning' : 'success');
+
         return redirect()->route('decks.import', $deck)
-            ->with($result['imported'] > 0 ? 'success' : 'error', $message)
+            ->with($type, $message)
             ->with('importErrors', $result['errors']);
     }
 

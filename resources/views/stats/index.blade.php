@@ -16,7 +16,7 @@
     ]];
     $accuracyChart = ['type' => 'line', 'data' => [
         'labels' => $charts['accuracy']['labels'],
-        'datasets' => [['label' => 'Правильных ответов, %', 'data' => $charts['accuracy']['values'], 'color' => 'primary', 'spanGaps' => true, 'tension' => 0.3]],
+        'datasets' => [['label' => 'Правильных ответов, %', 'data' => $charts['accuracy']['values'], 'color' => 'primary', 'spanGaps' => true, 'tension' => 0.3, 'cubicInterpolationMode' => 'monotone']],
     ], 'options' => ['scales' => ['y' => ['min' => 0, 'max' => 100]]]];
 @endphp
 <x-layouts.app title="Статистика">

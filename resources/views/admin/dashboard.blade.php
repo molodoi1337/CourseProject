@@ -5,7 +5,7 @@
     ]];
     $registrationsChart = ['type' => 'line', 'data' => [
         'labels' => $charts['labels'],
-        'datasets' => [['label' => 'Регистраций', 'data' => $charts['registrations'], 'color' => 'success', 'tension' => 0.3]],
+        'datasets' => [['label' => 'Регистраций', 'data' => $charts['registrations'], 'color' => 'success', 'tension' => 0.3, 'cubicInterpolationMode' => 'monotone']],
     ]];
 @endphp
 <x-layouts.app title="Панель администратора">

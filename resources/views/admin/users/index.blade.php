@@ -31,8 +31,7 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th><x-sort-link column="name" label="Имя" /></th>
-                        <th>Электронная почта</th>
+                        <th><x-sort-link column="name" label="Пользователь" /></th>
                         <th>Роль</th>
                         <th>Состояние</th>
                         <th class="text-right">Наборов</th>
@@ -44,8 +43,10 @@
                 <tbody>
                     @foreach ($users as $u)
                         <tr>
-                            <td class="font-medium">{{ $u->name }} @if ($u->is(auth()->user()))<span class="text-xs text-muted">(вы)</span>@endif</td>
-                            <td class="text-muted">{{ $u->email }}</td>
+                            <td>
+                                <div class="font-medium">{{ $u->name }} @if ($u->is(auth()->user()))<span class="text-xs font-normal text-muted">(вы)</span>@endif</div>
+                                <div class="text-xs text-muted">{{ $u->email }}</div>
+                            </td>
                             <td><x-badge :color="$u->isAdmin() ? 'primary' : 'neutral'">{{ $u->role->name }}</x-badge></td>
                             <td>
                                 @if ($u->is_blocked)

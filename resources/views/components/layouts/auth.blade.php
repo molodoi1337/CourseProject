@@ -19,6 +19,8 @@
         <x-flash />
         {{ $slot }}
     </div>
-    <a href="{{ route('catalog.index') }}" class="mt-6 text-sm">Посмотреть каталог без регистрации</a>
+    @guest
+        <a href="{{ route('catalog.index') }}" class="mt-6 text-sm">Посмотреть каталог без регистрации</a>
+    @endguest
 </body>
 </html>

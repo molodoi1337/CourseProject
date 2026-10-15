@@ -65,7 +65,7 @@
                             </td>
                             <td>{{ $deck->language->name }}</td>
                             <td>@if ($deck->level)<x-badge color="primary">{{ $deck->level->value }}</x-badge>@endif</td>
-                            <td class="text-muted">{{ $deck->category?->name ?? '—' }}</td>
+                            <td class="whitespace-nowrap text-muted">{{ $deck->category?->name ?? '—' }}</td>
                             <td class="text-right tabular-nums">{{ $deck->cards_count }}</td>
                             <td class="text-right tabular-nums">{{ $deck->learners_count }}</td>
                             <td class="whitespace-nowrap text-muted">{{ $deck->published_at?->format('d.m.Y') }}</td>
