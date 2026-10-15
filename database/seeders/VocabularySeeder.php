@@ -1,0 +1,91 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\Deck;
+use App\Models\Language;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Большой англо-русский словарь (около 7800 слов) в виде публичных наборов по уровням.
+ * Данные подготовлены скриптом database/tools/prepare_words.py из исходного списка слов:
+ * слова очищены, уровень определён по частоте употребления, внутри уровня — от частых к редким.
+ */
+class VocabularySeeder extends Seeder
+{
+    /** Наибольшее число слов в одном наборе. */
+    public const DECK_SIZE = 200;
+
+    public const CATEGORY = 'Общая лексика';
+
+    public function run(): void
+    {
+        $words = json_decode(file_get_contents(__DIR__.'/data/english-words.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        $admin = User::where('email', 'admin@lexicon.test')->firstOrFail();
+        $languageId = Language::where('code', 'en')->value('id');
+        $categoryId = Category::firstOrCreate(['name' => self::CATEGORY])->id;
+        $publishedAt = now()->subDays(90);
+
+        foreach (collect($words)->groupBy('level') as $level => $levelWords) {
+            // Слова уровня делятся на части поровну (не более DECK_SIZE слов), чтобы не было «обрубков»
+            $partsCount = (int) ceil($levelWords->count() / self::DECK_SIZE);
+            $parts = $levelWords->chunk((int) ceil($levelWords->count() / $partsCount))->values();
+
+            foreach ($parts as $index => $part) {
+                $number = $index + 1;
+                $deck = $admin->decks()->updateOrCreate(
+                    ['title' => "Английский {$level}: общая лексика, часть {$number} из {$parts->count()}"],
+                    [
+                        'description' => "{$part->count()} слов уровня {$level} из общего англо-русского словаря. "
+                            .'Слова расположены по убыванию частоты употребления: в первой части уровня — самые частые. '
+                            .'Уровень определён автоматически по частоте слова в английских текстах.',
+                        'language_id' => $languageId,
+                        'category_id' => $categoryId,
+                        'level' => $level,
+                        'is_public' => true,
+                        'published_at' => $publishedAt->copy()->addMinutes($index),
+                    ],
+                );
+
+                // Повторный запуск сидера не дублирует слова
+                if ($deck->cards()->exists()) {
+                    continue;
+                }
+
+                // Слова добавляются одним запросом на набор — так в 200 раз быстрее, чем по одному
+                $now = now();
+                DB::table('cards')->insert($part->map(fn (array $word) => [
+                    'deck_id' => $deck->id,
+                    'word' => $word['word'],
+                    'translation' => $word['translation'],
+                    'transcription' => $word['transcription'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all());
+
+                $admin->studiedDecks()->syncWithoutDetaching([$deck->id]);
+            }
+        }
+
+        $this->addLearners();
+    }
+
+    /** Популярность наборов: их добавили в изучаемые несколько учеников. */
+    private function addLearners(): void
+    {
+        mt_srand(7);
+        $learners = User::whereHas('role', fn ($q) => $q->where('code', 'learner'))->pluck('id');
+        $decks = Deck::whereHas('category', fn ($q) => $q->where('name', self::CATEGORY))->orderBy('id')->get();
+
+        foreach ($decks as $deck) {
+            $count = min($learners->count(), mt_rand(0, 6));
+            if ($count > 0) {
+                $deck->learners()->syncWithoutDetaching($learners->shuffle(mt_rand())->take($count)->all());
+            }
+        }
+    }
+}

@@ -26,7 +26,7 @@ class DictionarySeeder extends Seeder
 
         $categories = [
             'Повседневное общение', 'Путешествия', 'Еда и напитки', 'IT и технологии',
-            'Работа и бизнес', 'Учёба', 'Природа', 'Здоровье',
+            'Работа и бизнес', 'Учёба', 'Природа', 'Здоровье', 'Общая лексика',
         ];
         foreach ($categories as $name) {
             Category::firstOrCreate(['name' => $name]);

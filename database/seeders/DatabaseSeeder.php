@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             DictionarySeeder::class,
             UserSeeder::class,
             DeckSeeder::class,
+            VocabularySeeder::class,
             DemoProgressSeeder::class,
         ]);
     }
