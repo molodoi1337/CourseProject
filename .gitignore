@@ -27,3 +27,6 @@ Thumbs.db
 
 # Материалы преподавателя
 /*.pptx
+
+# Инструмент съёмки экранов (Playwright)
+/docs/screenshots/tools/node_modules
