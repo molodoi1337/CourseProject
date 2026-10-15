@@ -26,3 +26,7 @@
 24. Web Speech API // MDN Web Docs. – URL: https://developer.mozilla.org/ru/docs/Web/API/Web_Speech_API (дата обращения: 14.10.2026). – Текст : электронный.
 25. Laravel Excel Documentation. – URL: https://docs.laravel-excel.com/ (дата обращения: 14.10.2026). – Текст : электронный.
 26. DOMPDF Wrapper for Laravel : репозиторий проекта. – URL: https://github.com/barryvdh/laravel-dompdf (дата обращения: 14.10.2026). – Текст : электронный.
+27. Web Content Accessibility Guidelines (WCAG) 2.1 : W3C Recommendation. – URL: https://www.w3.org/TR/WCAG21/ (дата обращения: 15.10.2026). – Текст : электронный.
+28. OMG Unified Modeling Language (OMG UML). Version 2.5.1 : formal/17-12-05. – Object Management Group, 2017. – URL: https://www.omg.org/spec/UML/2.5.1 (дата обращения: 15.10.2026). – Текст : электронный.
+29. PlantUML : документация. – URL: https://plantuml.com/ru/ (дата обращения: 15.10.2026). – Текст : электронный.
+30. Гамма, Э. Паттерны объектно-ориентированного проектирования / Э. Гамма, Р. Хелм, Р. Джонсон, Дж. Влиссидес. – Санкт-Петербург : Питер, 2020. – 448 с. – Текст : непосредственный.
