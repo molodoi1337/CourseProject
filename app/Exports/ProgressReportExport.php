@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
@@ -29,7 +30,7 @@ class ProgressReportExport implements Export, WithMultipleSheets
         ];
 
         $byDay = $r['byDay']->map(fn ($d, $day) => [
-            \Carbon\Carbon::parse($day)->format('d.m.Y'), $d['total'], $d['correct'], $d['total'] - $d['correct'],
+            Carbon::parse($day)->format('d.m.Y'), $d['total'], $d['correct'], $d['total'] - $d['correct'],
         ])->values()->all();
 
         $hard = $r['hardest']->map(fn ($p) => [

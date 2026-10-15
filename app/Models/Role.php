@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Role extends Model
 {
     public const LEARNER = 'learner';
+
     public const ADMIN = 'admin';
 
     public function users(): HasMany

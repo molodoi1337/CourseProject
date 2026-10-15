@@ -17,6 +17,7 @@ class AuthTest extends TestCase
     use RefreshDatabase;
 
     protected bool $seed = true;
+
     protected string $seeder = RoleSeeder::class;
 
     public function test_guest_can_register_and_gets_learner_role(): void

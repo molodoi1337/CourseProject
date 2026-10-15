@@ -38,7 +38,7 @@ class ExportController extends Controller
             ];
 
             return response()->streamDownload(
-                fn () => print(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)),
+                fn () => print (json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)),
                 $fileName,
                 ['Content-Type' => 'application/json; charset=utf-8'],
             );

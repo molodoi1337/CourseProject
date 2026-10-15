@@ -36,7 +36,7 @@ class CardRequest extends FormRequest
         // Транскрипцию храним без квадратных скобок
         $this->merge([
             'word' => trim((string) $this->word),
-            'transcription' => trim((string) $this->transcription, " []/") ?: null,
+            'transcription' => trim((string) $this->transcription, ' []/') ?: null,
         ]);
     }
 }

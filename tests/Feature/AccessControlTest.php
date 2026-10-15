@@ -18,6 +18,7 @@ class AccessControlTest extends TestCase
     use RefreshDatabase;
 
     protected bool $seed = true;
+
     protected string $seeder = RoleSeeder::class;
 
     #[DataProvider('guestPublicPages')]

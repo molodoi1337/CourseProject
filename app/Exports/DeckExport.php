@@ -18,7 +18,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * Выгрузка слов набора в XLSX или CSV. Формат совпадает с форматом импорта,
  * поэтому выгруженный файл можно загрузить обратно в другой набор.
  */
-class DeckExport implements FromCollection, WithHeadings, WithMapping, WithTitle, WithStyles, ShouldAutoSize, WithCustomCsvSettings
+class DeckExport implements FromCollection, ShouldAutoSize, WithCustomCsvSettings, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     public const HEADINGS = ['слово', 'перевод', 'транскрипция', 'часть речи', 'пример', 'перевод примера'];
 

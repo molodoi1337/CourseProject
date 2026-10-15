@@ -13,7 +13,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 /**
  * Универсальный лист таблицы: заголовок листа, шапка и строки.
  */
-class ArraySheet implements FromArray, WithTitle, WithHeadings, WithStyles, ShouldAutoSize, WithCustomCsvSettings
+class ArraySheet implements FromArray, ShouldAutoSize, WithCustomCsvSettings, WithHeadings, WithStyles, WithTitle
 {
     public function __construct(
         private string $title,

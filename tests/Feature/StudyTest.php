@@ -19,9 +19,11 @@ class StudyTest extends TestCase
     use RefreshDatabase;
 
     protected bool $seed = true;
+
     protected string $seeder = RoleSeeder::class;
 
     private User $user;
+
     private Deck $deck;
 
     protected function setUp(): void

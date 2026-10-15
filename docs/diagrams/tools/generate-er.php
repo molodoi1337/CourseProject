@@ -23,12 +23,16 @@ $uniq = $pdo->prepare("SELECT s.TABLE_NAME, s.INDEX_NAME, GROUP_CONCAT(s.COLUMN_
 $fks->execute([$db]);
 $fkList = $fks->fetchAll(PDO::FETCH_ASSOC);
 $fkCols = [];
-foreach ($fkList as $f) { $fkCols[$f['TABLE_NAME']][$f['COLUMN_NAME']] = $f; }
+foreach ($fkList as $f) {
+    $fkCols[$f['TABLE_NAME']][$f['COLUMN_NAME']] = $f;
+}
 $uniq->execute([$db]);
 $uk = [];
 foreach ($uniq->fetchAll(PDO::FETCH_ASSOC) as $u) {
     $c = explode(',', $u['cols']);
-    if (count($c) === 1) { $uk[$u['TABLE_NAME']][$c[0]] = true; }
+    if (count($c) === 1) {
+        $uk[$u['TABLE_NAME']][$c[0]] = true;
+    }
 }
 
 $out = "@startuml db-physical\n!include style.iuml\nskinparam linetype ortho\nhide circle\nskinparam nodesep 60\nskinparam ranksep 70\n\n";
@@ -40,24 +44,43 @@ foreach ($order as $t) {
     $rest = array_filter($rows, fn ($r) => $r['COLUMN_KEY'] !== 'PRI');
     $fmt = function ($r) use ($t, $fkCols, $uk) {
         $type = strtoupper($r['COLUMN_TYPE']);
-        if (str_starts_with($type, 'ENUM')) { $type = 'ENUM(A1…C2)'; }
-        if ($type === 'TINYINT(1)') { $type = 'BOOLEAN'; }
+        if (str_starts_with($type, 'ENUM')) {
+            $type = 'ENUM(A1…C2)';
+        }
+        if ($type === 'TINYINT(1)') {
+            $type = 'BOOLEAN';
+        }
         $marks = [];
-        if ($r['COLUMN_KEY'] === 'PRI') $marks[] = 'PK';
-        if (isset($fkCols[$t][$r['COLUMN_NAME']])) $marks[] = 'FK';
-        if (isset($uk[$t][$r['COLUMN_NAME']])) $marks[] = 'UK';
+        if ($r['COLUMN_KEY'] === 'PRI') {
+            $marks[] = 'PK';
+        }
+        if (isset($fkCols[$t][$r['COLUMN_NAME']])) {
+            $marks[] = 'FK';
+        }
+        if (isset($uk[$t][$r['COLUMN_NAME']])) {
+            $marks[] = 'UK';
+        }
         $req = $r['IS_NULLABLE'] === 'NO' ? '* ' : '  ';
+
         return "  {$req}{$r['COLUMN_NAME']} : {$type}".($marks ? ' <<'.implode(',', $marks).'>>' : '')."\n";
     };
-    foreach ($pk as $r) $out .= $fmt($r);
+    foreach ($pk as $r) {
+        $out .= $fmt($r);
+    }
     $out .= "  --\n";
-    foreach ($rest as $r) $out .= $fmt($r);
+    foreach ($rest as $r) {
+        $out .= $fmt($r);
+    }
     $out .= "}\n\n";
 }
 foreach ($fkList as $f) {
     $cols->execute([$db, $f['TABLE_NAME']]);
     $nullable = 'NO';
-    foreach ($cols->fetchAll(PDO::FETCH_ASSOC) as $r) if ($r['COLUMN_NAME'] === $f['COLUMN_NAME']) $nullable = $r['IS_NULLABLE'];
+    foreach ($cols->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        if ($r['COLUMN_NAME'] === $f['COLUMN_NAME']) {
+            $nullable = $r['IS_NULLABLE'];
+        }
+    }
     $parent = $nullable === 'YES' ? '|o' : '||';
     $rule = ['CASCADE' => 'CASCADE', 'RESTRICT' => 'RESTRICT', 'SET NULL' => 'SET NULL', 'NO ACTION' => 'RESTRICT'][$f['DELETE_RULE']];
     $out .= "{$f['REFERENCED_TABLE_NAME']} {$parent}--o{ {$f['TABLE_NAME']} : \"{$f['COLUMN_NAME']}\\n<size:10>ON DELETE {$rule}</size>\"\n";

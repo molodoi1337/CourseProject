@@ -19,9 +19,11 @@ class DeckAndCardTest extends TestCase
     use RefreshDatabase;
 
     protected bool $seed = true;
+
     protected string $seeder = RoleSeeder::class;
 
     private User $user;
+
     private Language $english;
 
     protected function setUp(): void

@@ -19,6 +19,7 @@ class AdminTest extends TestCase
     use RefreshDatabase;
 
     protected bool $seed = true;
+
     protected string $seeder = RoleSeeder::class;
 
     private User $admin;

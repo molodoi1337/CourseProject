@@ -14,7 +14,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 /**
  * Шаблон файла для импорта слов с двумя строками-примерами.
  */
-class TemplateExport implements FromCollection, WithHeadings, WithStyles, ShouldAutoSize, WithCustomCsvSettings
+class TemplateExport implements FromCollection, ShouldAutoSize, WithCustomCsvSettings, WithHeadings, WithStyles
 {
     public function collection(): Enumerable
     {

@@ -15,7 +15,9 @@ use App\Enums\Rating;
 final class Sm2Scheduler implements SchedulerInterface
 {
     public const MIN_EASE_FACTOR = 1.3;
+
     public const FIRST_INTERVAL = 1;
+
     public const SECOND_INTERVAL = 6;
 
     public function schedule(CardState $state, Rating $rating): CardState

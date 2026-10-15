@@ -70,18 +70,20 @@ class CardImportService
 
             if ($validator->fails()) {
                 $result['errors'][$line] = implode(' ', $validator->errors()->all());
+
                 continue;
             }
 
             $key = mb_strtolower($data['word']);
             if ($existing->has($key)) {
                 $result['skipped']++;
+
                 continue;
             }
             $existing->put($key, true);
 
             $data['part_of_speech'] = PartOfSpeech::fromText($data['part_of_speech'])?->value;
-            $data['transcription'] = trim((string) $data['transcription'], " []/") ?: null;
+            $data['transcription'] = trim((string) $data['transcription'], ' []/') ?: null;
             $toInsert[] = $data;
         }
 
