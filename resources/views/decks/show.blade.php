@@ -10,7 +10,8 @@
         @endif
         <div class="relative" x-data="{ open: false }" @click.outside="open = false">
             <button class="btn btn-secondary" @click="open = !open"><x-icon name="download" />Экспорт<x-icon name="chevron-down" /></button>
-            <div x-show="open" x-cloak class="card absolute right-0 z-10 mt-1 w-44 p-1 shadow-lg">
+            {{-- Меню закрывается после выбора формата: скачивание файла не перезагружает страницу --}}
+            <div x-show="open" x-cloak @click="open = false" class="card absolute right-0 z-10 mt-1 w-44 p-1 shadow-lg">
                 <a class="nav-link" href="{{ route('decks.export', [$deck, 'xlsx']) }}"><x-icon name="file-spreadsheet" />Excel (XLSX)</a>
                 <a class="nav-link" href="{{ route('decks.export', [$deck, 'csv']) }}"><x-icon name="file-text" />CSV</a>
                 <a class="nav-link" href="{{ route('decks.export', [$deck, 'json']) }}"><x-icon name="file-down" />JSON</a>
