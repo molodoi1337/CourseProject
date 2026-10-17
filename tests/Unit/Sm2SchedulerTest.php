@@ -52,6 +52,16 @@ class Sm2SchedulerTest extends TestCase
         $this->assertSame(15, $state->intervalDays); // 6 · 2,36 = 14,16 → 15
     }
 
+    public function test_interval_uses_updated_ease_factor(): void
+    {
+        // «Легко» сначала увеличивает коэффициент до 2,6, и на него умножается интервал: 6 · 2,6 = 15,6 → 16.
+        // С прежним коэффициентом 2,5 получилось бы 15 (ошибку не замечали тесты с оценкой «Хорошо»)
+        $state = $this->scheduler->schedule(new CardState(2, 6, 2.5), Rating::Easy);
+
+        $this->assertSame(2.6, $state->easeFactor);
+        $this->assertSame(16, $state->intervalDays);
+    }
+
     public function test_floating_point_error_does_not_add_extra_day(): void
     {
         // В двоичной арифметике 75 · 1,36 = 102,00000000000001, и округление вверх дало бы 103
