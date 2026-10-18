@@ -1,5 +1,5 @@
 /**
- * Функциональное тестирование «Лексикона» методом черного ящика (таблица 4.7 пояснительной записки).
+ * Функциональное тестирование «Лексикона» методом черного ящика (таблица 4.10 пояснительной записки).
  * Тест-кейсы выполняются только через интерфейс браузера: сценарий нажимает кнопки, заполняет формы
  * и сравнивает то, что видит пользователь, с ожидаемым результатом. К коду и базе данных он не обращается.
  *
@@ -388,7 +388,7 @@ await test('ФТ-29', 'Показ ответа клавишей «Пробел»
     await student.keyboard.press('Space');
     const buttons = await student.locator('button:has-text("клавиша")').allInnerTexts();
     check(buttons.length === 4 && buttons.every((text) => /дн\.|мес\.|г\./.test(text)), `кнопки: ${buttons.join(' | ')}`);
-    const intervals = buttons.map((text) => text.split('\n').slice(0, 2).join(' ')).join('; ');
+    const intervals = buttons.map((text) => text.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 2).join(' ')).join('; ');
     return `показан перевод и кнопки с интервалами: ${intervals}`;
 });
 
