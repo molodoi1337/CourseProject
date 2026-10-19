@@ -35,7 +35,7 @@ class AccessControlTest extends TestCase
             'главная' => ['/'],
             'каталог' => ['/catalog'],
             'набор в каталоге' => ['/catalog/1'],
-            'пробная тренировка' => ['/catalog/1/demo'],
+            'тренировка без регистрации' => ['/catalog/1/study'],
             'вход' => ['/login'],
             'регистрация' => ['/register'],
         ];

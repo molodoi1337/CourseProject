@@ -109,14 +109,12 @@ class StudyTest extends TestCase
         $this->assertDatabaseCount('reviews', 0);
     }
 
-    public function test_study_page_shows_cards_and_demo_works_for_guest(): void
+    public function test_study_page_shows_cards(): void
     {
         // Без явной сортировки СУБД может вернуть слова в порядке индекса (по алфавиту),
         // а в очередь попадают новые слова с наименьшими id
         $word = $this->deck->cards()->orderBy('id')->first()->word;
 
         $this->actingAs($this->user)->get(route('study'))->assertOk()->assertSee($word, false);
-        $this->post('/logout');
-        $this->get(route('catalog.demo', $this->deck))->assertOk()->assertSee('ознакомительный режим');
     }
 }

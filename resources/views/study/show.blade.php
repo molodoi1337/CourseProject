@@ -1,6 +1,7 @@
+@use('App\Support\Format')
 @php
-    $title = $demo ? 'Пробная тренировка' : 'Тренировка';
-    $breadcrumbs = $demo
+    $title = 'Тренировка';
+    $breadcrumbs = $guest
         ? ['Каталог наборов' => route('catalog.index'), $deck->title => route('catalog.show', $deck)]
         : ($deck ? ['Мои наборы' => route('decks.index'), $deck->title => route('decks.show', $deck)] : []);
     // Кнопки оценки: значение, подпись, цвет полосы сверху, клавиша
@@ -16,19 +17,18 @@
         <div class="card mx-auto max-w-2xl">
             <x-empty icon="circle-check" text="На сейчас всё повторено! Новые слова на сегодня тоже закончились — возвращайтесь завтра или добавьте новый набор.">
                 <div class="flex gap-2">
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary"><x-icon name="layout-dashboard" />На главную</a>
-                    <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
+                    @if ($guest)
+                        <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Сохранить прогресс</a>
+                        <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="btn btn-primary"><x-icon name="layout-dashboard" />На главную</a>
+                        <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
+                    @endif
                 </div>
             </x-empty>
         </div>
     @else
-        <div class="mx-auto max-w-2xl" x-data="study(@js(['cards' => $cards, 'demo' => $demo, 'csrf' => csrf_token()]))">
-            @if ($demo)
-                <div class="mb-4 flex items-start gap-3 rounded-md border border-primary/30 bg-primary-soft px-4 py-3 text-sm">
-                    <x-icon name="info" class="mt-0.5 text-primary" />
-                    <span>Это ознакомительный режим: результаты не сохраняются. <a href="{{ route('register') }}">Зарегистрируйтесь</a>, чтобы приложение запоминало ваш прогресс.</span>
-                </div>
-            @endif
+        <div class="mx-auto max-w-2xl" x-data="study(@js(['cards' => $cards, 'csrf' => csrf_token()]))">
 
             {{-- Ход тренировки --}}
             <div x-show="!done">
@@ -77,7 +77,7 @@
                     <p class="error mt-2 text-center" x-show="error" x-text="error"></p>
                 </div>
                 <p class="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-                    <x-icon name="keyboard" class="size-3.5" />Пробел — показать ответ, 1–4 — оценка.@unless ($demo) Под кнопкой — через сколько слово появится снова.@endunless
+                    <x-icon name="keyboard" class="size-3.5" />Пробел — показать ответ, 1–4 — оценка. Под кнопкой — через сколько слово появится снова.
                 </p>
             </div>
 
@@ -91,9 +91,15 @@
                     <div class="rounded-md bg-page p-3"><div class="text-2xl font-semibold" x-text="accuracy + '%'"></div><div class="text-xs text-muted">правильных ответов</div></div>
                     <div class="rounded-md bg-page p-3"><div class="text-lg font-semibold leading-8" x-text="elapsed"></div><div class="text-xs text-muted">время</div></div>
                 </div>
+                @if ($guest)
+                    <p class="mx-auto mb-6 max-w-md text-sm text-muted">
+                        Вы занимаетесь без регистрации: прогресс хранится только в этом браузере и пропадёт
+                        через {{ Format::minutes(config('session.lifetime')) }} без занятий. Зарегистрируйтесь — и он сохранится в учётной записи.
+                    </p>
+                @endif
                 <div class="flex flex-wrap justify-center gap-2">
-                    @if ($demo)
-                        <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Зарегистрироваться</a>
+                    @if ($guest)
+                        <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Сохранить прогресс</a>
                         <a href="{{ route('catalog.show', $deck) }}" class="btn btn-secondary">К набору</a>
                     @else
                         <a href="{{ route('dashboard') }}" class="btn btn-primary"><x-icon name="layout-dashboard" />На главную</a>

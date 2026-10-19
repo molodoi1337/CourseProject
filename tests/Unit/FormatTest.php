@@ -65,4 +65,21 @@ class FormatTest extends TestCase
         // «Хорошо» — 15 · 2,46 → 37 дней; раньше обе кнопки показывали «1,2 мес.»
         $this->assertNotSame(Format::interval(35), Format::interval(37));
     }
+
+    #[DataProvider('minutesProvider')]
+    public function test_minutes_are_shown_in_hours_when_whole(int $minutes, string $expected): void
+    {
+        $this->assertSame($expected, Format::minutes($minutes));
+    }
+
+    public static function minutesProvider(): array
+    {
+        return [
+            '30 минут' => [30, '30 минут'],
+            '1 час' => [60, '1 час'],
+            '2 часа (срок сессии по умолчанию)' => [120, '2 часа'],
+            '90 минут' => [90, '90 минут'],
+            '5 часов' => [300, '5 часов'],
+        ];
+    }
 }

@@ -7,6 +7,7 @@ use App\Enums\PartOfSpeech;
 use App\Models\Category;
 use App\Models\Deck;
 use App\Models\Language;
+use App\Services\GuestProgressService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -16,6 +17,8 @@ use Illuminate\View\View;
 class CatalogController extends Controller
 {
     private const SORTS = ['title', 'published_at', 'cards_count', 'learners_count'];
+
+    public function __construct(private GuestProgressService $guest) {}
 
     public function index(Request $request): View
     {
@@ -42,7 +45,10 @@ class CatalogController extends Controller
             'categories' => Category::orderBy('name')->get(),
             'levels' => Level::cases(),
             'selectedLevels' => $levels,
-            'studiedIds' => $request->user()?->studiedDecks()->pluck('decks.id')->all() ?? [],
+            // Отметка «Изучаю»: у ученика — его наборы, у гостя — наборы, по которым он уже занимался
+            'studiedIds' => $request->user()
+                ? $request->user()->studiedDecks()->pluck('decks.id')->all()
+                : $this->guest->decks()->pluck('id')->all(),
         ]);
     }
 
@@ -68,35 +74,9 @@ class CatalogController extends Controller
             'deck' => $deck,
             'cards' => $cards,
             'partsOfSpeech' => PartOfSpeech::cases(),
-            'isStudying' => $request->user()?->isStudying($deck) ?? false,
-        ]);
-    }
-
-    /**
-     * Ознакомительная тренировка: до 20 случайных слов, результаты не сохраняются.
-     */
-    public function demo(Deck $deck): View
-    {
-        abort_unless($deck->is_public, 404);
-
-        $cards = $deck->cards()->inRandomOrder()->limit(20)->get()->map(fn ($card) => [
-            'id' => $card->id,
-            'word' => $card->word,
-            'transcription' => $card->transcription,
-            'translation' => $card->translation,
-            'pos' => $card->part_of_speech?->label(),
-            'example' => $card->example,
-            'example_translation' => $card->example_translation,
-            'lang' => $deck->language->code,
-            'deck' => $deck->title,
-            'is_new' => true,
-            'intervals' => null,
-        ]);
-
-        return view('study.show', [
-            'cards' => $cards,
-            'deck' => $deck,
-            'demo' => true,
+            'isStudying' => $request->user()
+                ? $request->user()->isStudying($deck)
+                : $this->guest->decks()->contains('id', $deck->id),
         ]);
     }
 }

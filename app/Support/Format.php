@@ -43,6 +43,19 @@ class Format
         };
     }
 
+    /**
+     * Продолжительность в минутах: «30 минут», «2 часа», «5 часов».
+     */
+    public static function minutes(int $minutes): string
+    {
+        if ($minutes % 60 !== 0) {
+            return $minutes.' '.self::plural($minutes, 'минуту', 'минуты', 'минут');
+        }
+        $hours = intdiv($minutes, 60);
+
+        return $hours.' '.self::plural($hours, 'час', 'часа', 'часов');
+    }
+
     private static function number(float $value): string
     {
         return str_replace('.', ',', (string) round($value, 1));

@@ -6,6 +6,7 @@ use App\Enums\Rating;
 use App\Models\Card;
 use App\Models\CardProgress;
 use App\Models\Deck;
+use App\Services\GuestProgressService;
 use App\Services\Srs\ReviewService;
 use App\Services\StudyQueueService;
 use App\Support\Format;
@@ -38,9 +39,25 @@ class StudyController extends Controller
             ->keyBy('card_id');
 
         return view('study.show', [
-            'cards' => $cards->map(fn (Card $card) => $this->payload($card, $progress->get($card->id))),
+            'cards' => $cards->map(fn (Card $card) => $this->payload($card, $progress->get($card->id), route('study.review', $card))),
             'deck' => $deck,
-            'demo' => false,
+            'guest' => false,
+        ]);
+    }
+
+    /**
+     * Тренировка гостя по набору из каталога. Прогресс хранится в сессии до регистрации или входа.
+     */
+    public function guest(GuestProgressService $guest, Deck $deck): View
+    {
+        abort_unless($deck->is_public, 404);
+
+        $progress = $guest->progress();
+
+        return view('study.show', [
+            'cards' => $guest->queue($deck)->map(fn (Card $card) => $this->payload($card, $progress->get($card->id), route('catalog.review', $card))),
+            'deck' => $deck,
+            'guest' => true,
         ]);
     }
 
@@ -55,6 +72,22 @@ class StudyController extends Controller
 
         $progress = $this->reviews->review($user, $card, Rating::from((int) $data['rating']));
 
+        return $this->reviewResponse($progress);
+    }
+
+    /**
+     * Сохранение ответа гостя в сессии.
+     */
+    public function guestReview(Request $request, GuestProgressService $guest, Card $card): JsonResponse
+    {
+        $data = $request->validate(['rating' => ['required', Rule::enum(Rating::class)]]);
+        abort_unless($card->deck->is_public, 404);
+
+        return $this->reviewResponse($guest->review($card, Rating::from((int) $data['rating'])));
+    }
+
+    private function reviewResponse(CardProgress $progress): JsonResponse
+    {
         return response()->json([
             'interval_days' => $progress->interval_days,
             'due' => $progress->due_at->translatedFormat('j F Y'),
@@ -62,7 +95,7 @@ class StudyController extends Controller
         ]);
     }
 
-    private function payload(Card $card, ?CardProgress $progress): array
+    private function payload(Card $card, ?CardProgress $progress, string $reviewUrl): array
     {
         return [
             'id' => $card->id,
@@ -76,7 +109,7 @@ class StudyController extends Controller
             'deck' => $card->deck->title,
             'is_new' => $progress === null,
             'intervals' => $this->intervalLabels($progress),
-            'review_url' => route('study.review', $card),
+            'review_url' => $reviewUrl,
         ];
     }
 

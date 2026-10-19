@@ -144,7 +144,7 @@
     "src": "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-vietnamese-600-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BiF3jjTz.css",
+    "file": "assets/app-6dvyAusN.css",
     "name": "app",
     "names": [
       "app.css"
@@ -191,7 +191,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BUTXZkLU.js",
+    "file": "assets/app-Bo4DXt1Y.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

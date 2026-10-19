@@ -21,12 +21,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/catalog/{deck}', [CatalogController::class, 'show'])->name('catalog.show');
-Route::get('/catalog/{deck}/demo', [CatalogController::class, 'demo'])->name('catalog.demo');
 
 /*
-| Только для гостей: регистрация и вход
+| Только для гостей: регистрация, вход и тренировка без учётной записи
 */
 Route::middleware('guest')->group(function () {
+    Route::get('/catalog/{deck}/study', [StudyController::class, 'guest'])->name('catalog.study');
+    Route::post('/catalog/cards/{card}/review', [StudyController::class, 'guestReview'])->name('catalog.review');
+
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store']);
     Route::get('/login', [LoginController::class, 'create'])->name('login');

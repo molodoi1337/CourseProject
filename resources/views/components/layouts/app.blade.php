@@ -80,6 +80,7 @@
                 </div>
 
                 <x-flash />
+                <x-guest-progress />
                 {{ $slot }}
             </div>
         </main>

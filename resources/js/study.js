@@ -6,7 +6,6 @@ const voices = { en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT'
 
 export default (config) => ({
     queue: config.cards,
-    demo: config.demo,
     total: config.cards.length,
     current: null,
     revealed: false,
@@ -43,26 +42,24 @@ export default (config) => ({
         const card = this.current;
         this.error = null;
 
-        if (!this.demo) {
-            this.busy = true;
-            try {
-                const response = await fetch(card.review_url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                        'X-CSRF-TOKEN': config.csrf,
-                    },
-                    body: JSON.stringify({ rating }),
-                });
-                if (!response.ok) throw new Error(response.status);
-                card.intervals = (await response.json()).intervals;
-            } catch {
-                this.error = 'Не удалось сохранить ответ. Проверьте соединение и попробуйте ещё раз.';
-                return;
-            } finally {
-                this.busy = false;
-            }
+        this.busy = true;
+        try {
+            const response = await fetch(card.review_url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': config.csrf,
+                },
+                body: JSON.stringify({ rating }),
+            });
+            if (!response.ok) throw new Error(response.status);
+            card.intervals = (await response.json()).intervals;
+        } catch {
+            this.error = 'Не удалось сохранить ответ. Проверьте соединение и попробуйте ещё раз.';
+            return;
+        } finally {
+            this.busy = false;
         }
 
         this.stats.answers++;

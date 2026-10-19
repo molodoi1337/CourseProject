@@ -17,10 +17,11 @@
     <div class="card w-full max-w-md p-6 sm:p-8">
         <h1 class="mb-6 text-xl font-semibold">{{ $title }}</h1>
         <x-flash />
+        <x-guest-progress auth />
         {{ $slot }}
     </div>
     @guest
-        <a href="{{ route('catalog.index') }}" class="mt-6 text-sm">Посмотреть каталог без регистрации</a>
+        <a href="{{ route('catalog.index') }}" class="mt-6 text-sm">Учить слова без регистрации</a>
     @endguest
 </body>
 </html>

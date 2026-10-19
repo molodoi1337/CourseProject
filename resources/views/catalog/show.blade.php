@@ -1,6 +1,5 @@
 <x-layouts.app :title="$deck->title" :breadcrumbs="['Каталог наборов' => route('catalog.index')]">
     <x-slot:actions>
-        <a href="{{ route('catalog.demo', $deck) }}" class="btn btn-secondary"><x-icon name="eye" />Попробовать</a>
         @auth
             @if ($isStudying)
                 <a href="{{ route('study', $deck) }}" class="btn btn-primary"><x-icon name="play" />Тренировать</a>
@@ -11,7 +10,8 @@
                 </form>
             @endif
         @else
-            <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Зарегистрироваться и учить</a>
+            {{-- Гость учит без регистрации, прогресс хранится в сессии --}}
+            <a href="{{ route('catalog.study', $deck) }}" class="btn btn-primary"><x-icon name="play" />{{ $isStudying ? 'Продолжить' : 'Учить' }}</a>
         @endauth
     </x-slot:actions>
 

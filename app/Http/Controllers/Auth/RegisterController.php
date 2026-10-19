@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\GuestProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -20,7 +21,7 @@ class RegisterController extends Controller
     /**
      * Регистрация: новый пользователь всегда получает роль «Ученик».
      */
-    public function store(RegisterRequest $request): RedirectResponse
+    public function store(RegisterRequest $request, GuestProgressService $guest): RedirectResponse
     {
         $user = User::create([
             'name' => $request->name,
@@ -32,6 +33,12 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Добро пожаловать в «Лексикон»! Выберите набор слов в каталоге или создайте свой.');
+        // Слова, которые гость учил до регистрации, переносятся в новую учётную запись
+        $moved = $guest->transferTo($user);
+        $message = $moved
+            ? 'Добро пожаловать в «Лексикон»! '.LoginController::movedMessage($moved)
+            : 'Добро пожаловать в «Лексикон»! Выберите набор слов в каталоге или создайте свой.';
+
+        return redirect()->route('dashboard')->with('success', $message);
     }
 }

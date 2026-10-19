@@ -7,10 +7,11 @@
             <p class="mb-6 text-muted">
                 «Лексикон» сам планирует повторения по алгоритму SM-2: трудные слова вы видите чаще,
                 а хорошо выученные — всё реже. Достаточно 10–15 минут в день.
+                Начать можно сразу, без регистрации, а учётная запись сохранит ваш прогресс.
             </p>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Начать бесплатно</a>
-                <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Открыть каталог</a>
+                <a href="{{ route('catalog.index') }}" class="btn btn-primary"><x-icon name="library" />Выбрать набор</a>
+                <a href="{{ route('register') }}" class="btn btn-secondary"><x-icon name="user-plus" />Регистрация</a>
             </div>
         </div>
         <div class="grid grid-cols-3 gap-3 self-center lg:grid-cols-1">
@@ -20,12 +21,31 @@
         </div>
     </section>
 
+    @if ($guestDecks->isNotEmpty())
+        <h2 class="mb-3 text-lg font-semibold">Продолжить обучение</h2>
+        <div class="mb-6 grid gap-4 md:grid-cols-3">
+            @foreach ($guestDecks as $deck)
+                <div class="card flex flex-col p-5">
+                    <div class="mb-2 flex gap-2">
+                        <x-badge>{{ $deck->language->name }}</x-badge>
+                        @if ($deck->level)<x-badge color="primary">{{ $deck->level->value }}</x-badge>@endif
+                    </div>
+                    <div class="mb-1 font-semibold">{{ $deck->title }}</div>
+                    <div class="mb-4 text-sm text-muted">
+                        Начато {{ $deck->started }} из {{ $deck->cards_count }} · пора повторить {{ $deck->due }}
+                    </div>
+                    <a href="{{ route('catalog.study', $deck) }}" class="btn btn-primary mt-auto self-start"><x-icon name="play" />Продолжить</a>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     <h2 class="mb-3 text-lg font-semibold">Как это работает</h2>
     <div class="mb-6 grid gap-4 md:grid-cols-3">
         @foreach ([
-            ['library', 'Выберите набор', 'Возьмите готовый набор из каталога или создайте свой — вручную или из файла Excel.'],
+            ['library', 'Выберите набор', 'Возьмите готовый набор из каталога и начните учить сразу — регистрация для этого не нужна.'],
             ['play', 'Тренируйтесь каждый день', 'Вспомните перевод, откройте ответ и оцените себя: «Снова», «Трудно», «Хорошо» или «Легко».'],
-            ['chart-column', 'Следите за прогрессом', 'Графики покажут, сколько слов выучено и сколько повторений ждёт вас в ближайшие дни.'],
+            ['chart-column', 'Сохраните прогресс', 'Зарегистрируйтесь — и слова, которые вы уже учите, перейдут в учётную запись, а графики покажут, как идёт обучение.'],
         ] as [$icon, $heading, $text])
             <div class="card p-5">
                 <div class="mb-3 flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary"><x-icon :name="$icon" class="size-5" /></div>
