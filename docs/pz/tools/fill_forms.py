@@ -166,24 +166,40 @@ x = open(path, encoding='utf-8').read()
 i = find_para(x, 'студенту')
 x = edit_runs(x, i, lambda rs: [set_text(r, '34') if '>NN<' in r else (set_text(r, '4') if HL.search(r) else r) for r in rs])
 
-# ФИО — пользователь впишет сам: оставляем пустую подчёркнутую строку
+# ФИО в дательном падеже (вписано пользователем в Word 23.10)
+NAME_DATIVE = 'Нецветаеву Никите Викторовичу'
 i = find_para(x, 'Фамилия, имя')
-def drop_name(rs):
-    out = []
+def put_name(rs):
+    out, done = [], False
     for r in rs:
         if HL.search(r):
+            if not done:
+                out.append(set_text(r, NAME_DATIVE))
+                done = True
             continue
         out.append(r)
     return out
-x = edit_runs(x, i, drop_name)
+x = edit_runs(x, i, put_name)
 
 # Тема
 i = find_para(x, 'Разработка …')
 x = edit_runs(x, i, lambda rs: [set_text(r, 'веб-приложения для изучения иностранных слов на основе интервального повторения') if HL.search(r) else r for r in rs])
 
-# Исходные данные (3 строки: тема заняла две строки вместо одной) и удаление пустой строки под ними
+# Исходные данные — 3 строки (тема заняла две строки вместо одной), текст целиком свой, а не фраза из шаблона
+SOURCE_DATA = ('Разработать веб-приложение для изучения иностранных слов: каталог наборов слов, '
+               'тренировка с расчётом даты повторения по алгоритму SM-2, статистика прогресса, '
+               'импорт и экспорт слов, разграничение доступа гостя, ученика и администратора.')
 i = find_para(x, 'Разработать серверную')
-x = edit_runs(x, i, lambda rs: [set_text(r, 'серверную и клиентскую части многопользовательской информационной системы, автоматизирующей хранение, передачу, обработку и представление информации для изучения иностранных слов с планированием повторений по алгоритму SM-2.') if HL.search(r) else r for r in rs])
+def source_data(rs):
+    out, done = [], False
+    for r in rs:
+        if '<w:tab/>' in r:
+            out.append(r)
+        elif not done:
+            out.append(set_text(r, SOURCE_DATA))
+            done = True
+    return out
+x = edit_runs(x, i, source_data)
 nxt = paragraphs(x)[i + 1].group(0)
 assert para_text(nxt) == '' and '<w:tab/>' in nxt, 'ожидалась пустая подчёркнутая строка'
 x = replace_para(x, i + 1, '')
