@@ -25,8 +25,9 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Материалы преподавателя
+# Материалы преподавателя и СТО колледжа (копирование СТО без разрешения запрещено)
 /*.pptx
+/*.pdf
 
 # Инструмент съёмки экранов (Playwright)
 /docs/screenshots/tools/node_modules
