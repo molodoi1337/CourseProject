@@ -7,7 +7,7 @@ import re, sys, shutil, os, zipfile, tempfile
 
 PZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(PZ, 'docx', 'templates')
-OUT = os.path.join(PZ, 'docx')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(PZ, 'docx')
 
 # Шаблоны распаковываются во временный каталог
 S = tempfile.mkdtemp()
@@ -181,14 +181,24 @@ def put_name(rs):
     return out
 x = edit_runs(x, i, put_name)
 
-# Тема
+# Тема — сразу после подписи «1 Тема курсового проекта» вместо подчёркиваний:
+# так освобождается строка для исходных данных и пункт 6 остаётся на лицевой стороне
 i = find_para(x, 'Разработка …')
 x = edit_runs(x, i, lambda rs: [set_text(r, 'веб-приложения для изучения иностранных слов на основе интервального повторения') if HL.search(r) else r for r in rs])
+x = edit_runs(x, i, lambda rs: [set_text(rs[0], 'Разработка веб-приложения для изучения иностранных слов на основе интервального повторения')] + [r for r in rs if '<w:tab/>' in r])
+label_i = find_para(x, '1 Тема курсового проекта')
+assert label_i == i - 1
+label, theme = paragraphs(x)[label_i].group(0), paragraphs(x)[i].group(0)
+first_run = runs_of(label)[0].group(0).replace('<w:t>1 Тема курсового проекта</w:t>', '<w:t xml:space="preserve">1 Тема курсового проекта </w:t>')
+merged = label[:runs_of(label)[0].start()] + first_run + ''.join(r.group(0) for r in runs_of(theme)) + '</w:p>'
+m1, m2 = paragraphs(x)[label_i], paragraphs(x)[i]
+x = x[:m1.start()] + merged + x[m2.end():]
 
-# Исходные данные — 3 строки (тема заняла две строки вместо одной), текст целиком свой, а не фраза из шаблона
-SOURCE_DATA = ('Разработать веб-приложение для изучения иностранных слов: каталог наборов слов, '
-               'тренировка с расчётом даты повторения по алгоритму SM-2, статистика прогресса, '
-               'импорт и экспорт слов, разграничение доступа гостя, ученика и администратора.')
+# Исходные данные — 4 строки, текст целиком свой, а не фраза из шаблона
+SOURCE_DATA = ('Разработать веб-приложение для изучения иностранных слов, содержащее каталог наборов слов, '
+               'возможность тренировки с расчётом даты повторения по алгоритму SM-2, просмотр статистика прогресса, '
+               'импорт и экспорт слов. В приложении должно быть реализовано разграничение прав доступа для гостя, '
+               'ученика и администратора.')  # формулировка пользователя (23.10)
 i = find_para(x, 'Разработать серверную')
 def source_data(rs):
     out, done = [], False
