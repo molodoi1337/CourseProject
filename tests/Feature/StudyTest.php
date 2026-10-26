@@ -117,4 +117,36 @@ class StudyTest extends TestCase
 
         $this->actingAs($this->user)->get(route('study'))->assertOk()->assertSee($word, false);
     }
+
+    /** Дневной лимит исчерпан в одном наборе — другой набор сообщает причину и даёт учить ещё. */
+    public function test_limit_reached_explains_reason_and_allows_more_words(): void
+    {
+        $queue = app(StudyQueueService::class);
+        foreach ($queue->queue($this->user) as $card) {
+            $this->actingAs($this->user)->postJson(route('study.review', $card), ['rating' => 3]);
+        }
+        $other = Deck::factory()->published()->has(Card::factory()->count(4))->create();
+        $this->user->studiedDecks()->attach($other);
+
+        $this->actingAs($this->user)->get(route('study', $other))
+            ->assertOk()
+            ->assertSee('сегодня вы начали учить 3 слова при дневном лимите 3')
+            ->assertSee('ждут ещё 4 новых слова')
+            ->assertSee('Учить ещё 10 слов');
+
+        $this->assertCount(4, $queue->queue($this->user, $other, StudyQueueService::EXTRA_NEW));
+        // Другое значение в адресе не снимает лимит
+        $this->actingAs($this->user)->get(route('study', ['deck' => $other, 'extra' => 1000]))->assertSee('Учить ещё 10 слов');
+    }
+
+    public function test_finished_deck_is_not_reported_as_limit(): void
+    {
+        foreach ($this->deck->cards as $card) {
+            CardProgress::forceCreate(['user_id' => $this->user->id, 'card_id' => $card->id, 'interval_days' => 3, 'due_at' => now()->addDays(3), 'created_at' => now()->subDays(5)]);
+        }
+
+        $this->actingAs($this->user)->get(route('study', $this->deck))
+            ->assertSee('Все слова этого набора начаты')
+            ->assertDontSee('Учить ещё');
+    }
 }

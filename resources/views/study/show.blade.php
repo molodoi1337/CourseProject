@@ -14,18 +14,33 @@
 @endphp
 <x-layouts.app :title="$title" :breadcrumbs="$breadcrumbs">
     @if ($cards->isEmpty())
+        @php($moreUrl = $guest ? route('catalog.study', ['deck' => $deck, 'extra' => \App\Services\StudyQueueService::EXTRA_NEW]) : route('study', ['deck' => $deck, 'extra' => \App\Services\StudyQueueService::EXTRA_NEW]))
         <div class="card mx-auto max-w-2xl">
-            <x-empty icon="circle-check" text="На сейчас всё повторено! Новые слова на сегодня тоже закончились — возвращайтесь завтра или добавьте новый набор.">
-                <div class="flex gap-2">
-                    @if ($guest)
-                        <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Сохранить прогресс</a>
-                        <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
-                    @else
-                        <a href="{{ route('dashboard') }}" class="btn btn-primary"><x-icon name="layout-dashboard" />На главную</a>
-                        <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
-                    @endif
-                </div>
-            </x-empty>
+            @if ($waitingNew > 0)
+                {{-- Новые слова в наборе есть, но дневной лимит уже исчерпан --}}
+                <x-empty icon="calendar-clock" text="Повторять сейчас нечего, а новые слова на сегодня закончились: сегодня вы начали учить {{ $startedToday }} {{ Format::plural($startedToday, 'слово', 'слова', 'слов') }} при дневном лимите {{ $dailyLimit }}. Лимит общий для всех наборов: так слова успевают закрепиться, а повторений через несколько дней не становится слишком много. {{ $deck ? 'В этом наборе' : 'В ваших наборах' }} ждут ещё {{ $waitingNew }} {{ Format::plural($waitingNew, 'новое слово', 'новых слова', 'новых слов') }}.">
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <a href="{{ $moreUrl }}" class="btn btn-primary"><x-icon name="plus" />Учить ещё {{ \App\Services\StudyQueueService::EXTRA_NEW }} слов</a>
+                        @if ($guest)
+                            <a href="{{ route('register') }}" class="btn btn-secondary"><x-icon name="user-plus" />Сохранить прогресс</a>
+                        @else
+                            <a href="{{ route('profile.edit') }}" class="btn btn-secondary"><x-icon name="user" />Изменить лимит</a>
+                        @endif
+                    </div>
+                </x-empty>
+            @else
+                <x-empty icon="circle-check" text="{{ $deck ? 'Все слова этого набора начаты, и повторять сейчас нечего' : 'Повторять сейчас нечего, и новых слов в ваших наборах не осталось' }} — следующие повторения появятся по расписанию. Возвращайтесь позже или добавьте новый набор из каталога.">
+                    <div class="flex gap-2">
+                        @if ($guest)
+                            <a href="{{ route('register') }}" class="btn btn-primary"><x-icon name="user-plus" />Сохранить прогресс</a>
+                            <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
+                        @else
+                            <a href="{{ route('dashboard') }}" class="btn btn-primary"><x-icon name="layout-dashboard" />На главную</a>
+                            <a href="{{ route('catalog.index') }}" class="btn btn-secondary"><x-icon name="library" />Каталог</a>
+                        @endif
+                    </div>
+                </x-empty>
+            @endif
         </div>
     @else
         <div class="mx-auto max-w-2xl" x-data="study(@js(['cards' => $cards, 'csrf' => csrf_token()]))">

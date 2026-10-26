@@ -52,7 +52,7 @@ class GuestProgressService
      *
      * @return Collection<int, Card>
      */
-    public function queue(Deck $deck): Collection
+    public function queue(Deck $deck, int $extraNew = 0): Collection
     {
         $progress = $this->progress();
 
@@ -63,10 +63,16 @@ class GuestProgressService
 
         $new = $deck->cards()->whereNotIn('id', $progress->keys())->with('deck.language')
             ->orderBy('id')
-            ->limit($this->newCardsLeftToday())
+            ->limit($this->newCardsLeftToday() + $extraNew)
             ->get();
 
         return $due->concat($new)->values();
+    }
+
+    /** Сколько новых слов осталось в наборе без учёта дневного лимита. */
+    public function availableNewCount(Deck $deck): int
+    {
+        return $deck->cards()->whereNotIn('id', $this->progress()->keys())->count();
     }
 
     /**
@@ -106,9 +112,13 @@ class GuestProgressService
 
     public function newCardsLeftToday(): int
     {
-        $startedToday = $this->progress()->filter(fn (CardProgress $p) => $p->created_at->gte(today()))->count();
+        return max(0, self::DAILY_NEW_LIMIT - $this->startedToday());
+    }
 
-        return max(0, self::DAILY_NEW_LIMIT - $startedToday);
+    /** Сколько новых слов гость начал учить сегодня. */
+    public function startedToday(): int
+    {
+        return $this->progress()->filter(fn (CardProgress $p) => $p->created_at->gte(today()))->count();
     }
 
     /**

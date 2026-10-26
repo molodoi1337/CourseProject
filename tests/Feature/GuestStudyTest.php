@@ -152,4 +152,16 @@ class GuestStudyTest extends TestCase
             ->get(route('catalog.study', $this->deck))
             ->assertRedirect(route('dashboard'));
     }
+
+    public function test_guest_can_study_more_words_after_daily_limit(): void
+    {
+        foreach ($this->deck->cards()->orderBy('id')->take(GuestProgressService::DAILY_NEW_LIMIT)->get() as $card) {
+            $this->answer($card);
+        }
+
+        $this->get(route('catalog.study', $this->deck))
+            ->assertSee('при дневном лимите 10')
+            ->assertSee('Учить ещё 10 слов');
+        $this->assertCount(2, app(GuestProgressService::class)->queue($this->deck, 10)); // в наборе осталось 2 новых слова
+    }
 }

@@ -17,13 +17,17 @@ class StudyQueueService
     /** Ограничение на число карточек к повторению за одну тренировку. */
     public const MAX_DUE = 200;
 
+    /** Сколько новых слов добавляет кнопка «Учить ещё» сверх дневного лимита. */
+    public const EXTRA_NEW = 10;
+
     /**
      * Очередь: сначала карточки, срок повторения которых наступил,
      * затем новые карточки в пределах дневного лимита пользователя.
+     * $extraNew — новые слова сверх лимита, если пользователь сам попросил учить ещё.
      *
      * @return Collection<int, Card>
      */
-    public function queue(User $user, ?Deck $deck = null): Collection
+    public function queue(User $user, ?Deck $deck = null, int $extraNew = 0): Collection
     {
         $deckIds = $this->deckIds($user, $deck);
 
@@ -36,7 +40,7 @@ class StudyQueueService
         $new = $this->newCards($user, $deckIds)
             ->orderBy('cards.deck_id')
             ->orderBy('cards.id')
-            ->limit($this->newCardsLeftToday($user))
+            ->limit($this->newCardsLeftToday($user) + $extraNew)
             ->get();
 
         return $due->concat($new)->values();
@@ -45,11 +49,15 @@ class StudyQueueService
     /** Сколько новых слов пользователь ещё может начать сегодня. */
     public function newCardsLeftToday(User $user): int
     {
-        $startedToday = CardProgress::where('user_id', $user->id)
+        return max(0, $user->daily_new_limit - $this->startedToday($user));
+    }
+
+    /** Сколько новых слов пользователь начал учить сегодня. */
+    public function startedToday(User $user): int
+    {
+        return CardProgress::where('user_id', $user->id)
             ->where('created_at', '>=', today())
             ->count();
-
-        return max(0, $user->daily_new_limit - $startedToday);
     }
 
     /** Количество карточек к повторению на текущий момент. */
@@ -66,6 +74,12 @@ class StudyQueueService
         $available = $this->newCards($user, $this->deckIds($user, $deck))->count();
 
         return min($available, $this->newCardsLeftToday($user));
+    }
+
+    /** Сколько новых слов осталось в наборах без учёта дневного лимита. */
+    public function availableNewCount(User $user, ?Deck $deck = null): int
+    {
+        return $this->newCards($user, $this->deckIds($user, $deck))->count();
     }
 
     private function deckIds(User $user, ?Deck $deck): array

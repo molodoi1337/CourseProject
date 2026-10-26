@@ -32,7 +32,8 @@ class StudyController extends Controller
             abort_unless($user->isStudying($deck), 403, 'Добавьте набор в «Мои наборы», чтобы тренироваться по нему.');
         }
 
-        $cards = $queue->queue($user, $deck);
+        $extra = $this->extraNew($request);
+        $cards = $queue->queue($user, $deck, $extra);
         $progress = CardProgress::where('user_id', $user->id)
             ->whereIn('card_id', $cards->pluck('id'))
             ->get()
@@ -42,23 +43,43 @@ class StudyController extends Controller
             'cards' => $cards->map(fn (Card $card) => $this->payload($card, $progress->get($card->id), route('study.review', $card))),
             'deck' => $deck,
             'guest' => false,
+            // Очередь пуста, а новые слова в наборах есть — значит, исчерпан дневной лимит
+            'waitingNew' => $cards->isEmpty() ? $queue->availableNewCount($user, $deck) : 0,
+            'dailyLimit' => $user->daily_new_limit,
+            'startedToday' => $queue->startedToday($user),
+            'extra' => $extra,
         ]);
     }
 
     /**
      * Тренировка гостя по набору из каталога. Прогресс хранится в сессии до регистрации или входа.
      */
-    public function guest(GuestProgressService $guest, Deck $deck): View
+    public function guest(Request $request, GuestProgressService $guest, Deck $deck): View
     {
         abort_unless($deck->is_public, 404);
 
         $progress = $guest->progress();
+        $extra = $this->extraNew($request);
+        $cards = $guest->queue($deck, $extra);
 
         return view('study.show', [
-            'cards' => $guest->queue($deck)->map(fn (Card $card) => $this->payload($card, $progress->get($card->id), route('catalog.review', $card))),
+            'cards' => $cards->map(fn (Card $card) => $this->payload($card, $progress->get($card->id), route('catalog.review', $card))),
             'deck' => $deck,
             'guest' => true,
+            'waitingNew' => $cards->isEmpty() ? $guest->availableNewCount($deck) : 0,
+            'dailyLimit' => GuestProgressService::DAILY_NEW_LIMIT,
+            'startedToday' => $guest->startedToday(),
+            'extra' => $extra,
         ]);
+    }
+
+    /**
+     * Новые слова сверх дневного лимита: кнопка «Учить ещё» передаёт ?extra=10.
+     * Принимается только это значение, чтобы адресом нельзя было снять ограничение совсем.
+     */
+    private function extraNew(Request $request): int
+    {
+        return $request->integer('extra') === StudyQueueService::EXTRA_NEW ? StudyQueueService::EXTRA_NEW : 0;
     }
 
     /**
