@@ -135,8 +135,7 @@ def no_hyphens(p):
 
 
 def add_runs(p, text, size=14, bold=None):
-    """Текст с курсивом *…*. Перед тире ставится неразрывный пробел, чтобы тире не начинало строку."""
-    text = text.replace(' – ', '\u00a0– ')
+    """Текст с курсивом *…*."""
     for i, part in enumerate(re.split(r'\*([^*]+)\*', text)):
         if part:
             run = p.add_run(part)
@@ -275,6 +274,8 @@ class Builder:
                 paragraph_format(p, indent=False, align=align, spacing=1.0)
                 no_hyphens(p)
                 add_runs(p, resolve(value, self.labels, self.numbers), size=12, bold=(r == 0) or None)
+                # таблица не разрывается между страницами: каждая строка держится со следующей
+                p.paragraph_format.keep_with_next = r < len(body)
                 cell.vertical_alignment = 1  # по центру по вертикали
         self.blank()
 
