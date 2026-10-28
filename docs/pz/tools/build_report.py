@@ -64,7 +64,7 @@ def scan(files):
     labels, counters, cited = {}, {'tab': 0, 'fig': 0, 'eq': 0}, set()
     for path in files:
         text = open(path, encoding='utf-8').read()
-        for m in re.finditer(r'\{#(tab|fig|eq):([\w-]+)\}', text):
+        for m in re.finditer(r'\{#(tab|fig|eq):([\w-]+)[^}]*\}', text):
             counters[m.group(1)] += 1
             labels[f'{m.group(1)}:{m.group(2)}'] = counters[m.group(1)]
         for m in re.finditer(r'\[(@[^\]]+)\]', text):
@@ -279,13 +279,18 @@ class Builder:
                 cell.vertical_alignment = 1  # по центру по вертикали
         self.blank()
 
-    def figure(self, title, path, label):
+    def figure(self, title, path, label, width_cm=None, notes=()):
         self.blank()
         p = self.doc.add_paragraph()
         paragraph_format(p, indent=False, align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.0)
         p.paragraph_format.keep_with_next = True
-        p.add_run().add_picture(os.path.join(REPORT, path), width=TEXT_WIDTH)
+        p.add_run().add_picture(os.path.join(REPORT, path), width=Cm(width_cm) if width_cm else TEXT_WIDTH)
         self.blank().paragraph_format.keep_with_next = True
+        # Пояснительные данные: сплошной текст, одинарный интервал, перед наименованием рисунка (СТО, 6.10.8)
+        for note in notes:
+            n = self.text(note)
+            n.paragraph_format.line_spacing = 1.0
+            n.paragraph_format.keep_with_next = True
         cap = self.text(f'Рисунок {self.labels["fig:" + label]} – {title}', indent=False, align=WD_ALIGN_PARAGRAPH.CENTER)
         no_hyphens(cap)
         self.blank()
@@ -366,8 +371,12 @@ def build(files, out, start_page, with_sources):
                     rows.append(split_row(lines[i])); i += 1
                 b.table(m.group(1), m.group(2), rows, [int(w) for w in m.group(3).split(',')] if m.group(3) else None)
             elif line.startswith('!['):
-                m = re.match(r'!\[(.+?)\]\((.+?)\)\{#fig:([\w-]+)\}', line)
-                b.figure(m.group(1), m.group(2), m.group(3)); i += 1
+                m = re.match(r'!\[(.+?)\]\((.+?)\)\{#fig:([\w-]+)(?:\s+ширина=([\d.]+))?\}', line)
+                i += 1
+                notes = []
+                while i < len(lines) and lines[i].startswith('> '):
+                    notes.append(lines[i][2:]); i += 1
+                b.figure(m.group(1), m.group(2), m.group(3), float(m.group(4)) if m.group(4) else None, notes)
             else:
                 b.text(line); i += 1
 

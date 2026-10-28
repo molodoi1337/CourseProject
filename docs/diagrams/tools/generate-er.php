@@ -4,7 +4,9 @@
  * Генерация физической модели БД (PlantUML, нотация IE) по information_schema MySQL.
  * Запуск: php docs/diagrams/tools/generate-er.php > docs/diagrams/src/db-physical.puml
  * Параметры подключения берутся из переменных окружения DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE.
+ * ER_COMPACT=1 — вариант для пояснительной записки: без служебных полей created_at, updated_at, remember_token.
  */
+$compact = getenv('ER_COMPACT') === '1';
 $pdo = new PDO(
     'mysql:host='.(getenv('DB_HOST') ?: '127.0.0.1').';dbname=information_schema;charset=utf8mb4',
     getenv('DB_USERNAME') ?: 'root',
@@ -40,6 +42,9 @@ foreach ($order as $t) {
     $cols->execute([$db, $t]);
     $out .= "entity \"<b>{$t}</b>\\n<size:11>{$titles[$t]}</size>\" as {$t} {\n";
     $rows = $cols->fetchAll(PDO::FETCH_ASSOC);
+    if ($compact) {
+        $rows = array_values(array_filter($rows, fn ($r) => ! in_array($r['COLUMN_NAME'], ['created_at', 'updated_at', 'remember_token'], true)));
+    }
     $pk = array_filter($rows, fn ($r) => $r['COLUMN_KEY'] === 'PRI');
     $rest = array_filter($rows, fn ($r) => $r['COLUMN_KEY'] !== 'PRI');
     $fmt = function ($r) use ($t, $fkCols, $uk) {
