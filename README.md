@@ -5,6 +5,31 @@
 
 Приложение планирует повторения слов по алгоритму **SM-2**: трудные слова показываются чаще, хорошо выученные — всё реже.
 
+## Документация
+
+| Документ | Word | PDF |
+|---|---|---|
+| Пояснительная записка | [DOCX](docs/submission/report.docx) | [PDF](docs/submission/report.pdf) |
+| Руководство пользователя | [DOCX](docs/submission/user-guide.docx) | [PDF](docs/submission/user-guide.pdf) |
+| Инструкция по развёртыванию | [DOCX](docs/submission/deployment.docx) | [PDF](docs/submission/deployment.pdf) |
+
+Подписанные титульный лист и лист задания включены в экземпляры записки на флешке.
+
+### Как запустить проект из репозитория
+
+Скачайте и распакуйте [ZIP с исходниками](https://github.com/molodoi1337/CourseProject/archive/refs/heads/main.zip) или выполните команды
+
+```bash
+git clone https://github.com/molodoi1337/CourseProject.git
+cd CourseProject
+```
+
+В инструкции по развёртыванию папке «Приложение» соответствует корень репозитория с файлом `artisan`. Если вы запускаете клиент MySQL из этой папки, для импорта используйте команду `SOURCE database/sql/lexicon.sql` вместо `SOURCE ../БД/lexicon.sql`.
+
+- [Создание БД](database/sql/00_create_database.sql) и [структура с демонстрационными данными](database/sql/lexicon.sql).
+- [Примеры CSV и XLSX для импорта слов](database/import).
+- [Исходный код серверной части](app), [шаблоны и ресурсы интерфейса](resources), [автоматические тесты](tests).
+
 ## Возможности
 
 | Роль | Что доступно |
@@ -32,7 +57,7 @@ php artisan key:generate
 # в .env указать параметры подключения к MySQL: DB_DATABASE, DB_USERNAME, DB_PASSWORD
 
 # 3. База данных
-mysql -u root -e "CREATE DATABASE lexicon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p < database/sql/00_create_database.sql
 php artisan migrate --seed
 
 # 4. Запуск
@@ -43,13 +68,14 @@ php artisan serve
 
 ### Вариант без миграций — SQL-скрипты
 
+Выполните эти команды вместо шага 3. Используйте пустую БД. Дамп `lexicon.sql` уже содержит структуру и данные, поэтому повторно выполнять `01_schema.sql` и `02_data.sql` не нужно.
+
 ```bash
-mysql -u root -e "CREATE DATABASE lexicon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-mysql --default-character-set=utf8mb4 -u root lexicon < database/sql/01_schema.sql
-mysql --default-character-set=utf8mb4 -u root lexicon < database/sql/02_data.sql
+mysql -u root -p < database/sql/00_create_database.sql
+mysql --default-character-set=utf8mb4 -u root -p lexicon < database/sql/lexicon.sql
 ```
 
-Демонстрационная история тренировок в SQL-скрипте привязана к дате его создания. Чтобы статистика строилась от текущей даты, используйте `php artisan migrate:fresh --seed`.
+Демонстрационная история тренировок в SQL-скрипте привязана к дате его создания. Чтобы получить статистику за последние дни, при первой установке выберите миграции и сидеры из шага 3.
 
 ### Пересборка стилей и скриптов (при изменении интерфейса)
 
@@ -125,6 +151,7 @@ database/
 resources/views/        шаблоны страниц Blade
 resources/css, js/      стили и клиентские сценарии
 tests/                  модульные и функциональные тесты
-docs/                   пояснительная записка, диаграммы
+docs/submission/        пояснительная записка и инструкции в DOCX и PDF
+docs/diagrams/          диаграммы проекта
 docs/screenshots/       снимки экранов и сценарий их съёмки (Playwright)
 ```
